@@ -190,6 +190,9 @@ export function GiveawayFlow() {
         <form onSubmit={submitEmail} className="grid gap-3 sm:gap-4" noValidate>
           <div>
             <h2 className="text-xl font-medium tracking-tight sm:text-2xl">Enter your email</h2>
+            <p className="mt-1 text-sm leading-snug text-muted-foreground sm:mt-2 sm:text-base">
+              Real opportunities, tips, and free training — then you&apos;re in the drawing.
+            </p>
           </div>
           <div className="grid gap-2">
             <label htmlFor="gw-email" className="text-sm font-medium">
