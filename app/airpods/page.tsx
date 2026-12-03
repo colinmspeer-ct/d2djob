@@ -33,7 +33,7 @@ export default function AirpodsPage() {
           </p>
           <Image
             src="/images/airpods-4.jpg"
-            alt="A sealed white box of Apple AirPods 4, the prize in this drawing"
+            alt="Apple AirPods 4 in an open charging case, the prize in this drawing"
             width={900}
             height={870}
             className="mt-2 w-full max-w-md justify-self-start rounded-3xl bg-[#0a0a0a] ring-1 ring-foreground/10"
