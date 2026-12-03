@@ -21,7 +21,7 @@ function Phone({ tab, title, children }: { tab: FieldTab; title: string; childre
         <h3 className="text-2xl">{title}</h3>
       </figcaption>
       <div className="flex h-[36rem] flex-col overflow-hidden rounded-[1.6rem] bg-background shadow-xl ring-1 ring-foreground/10">
-        <div className="h-1.5 shrink-0 bg-clay" />
+        <div className="h-1.5 shrink-0 bg-foreground" />
         <div className="flex-1 overflow-auto px-4 py-4">
           <AppHeader heading="p" title={title === "Home" ? "Today" : title} />
           <div className="mt-4">{children}</div>

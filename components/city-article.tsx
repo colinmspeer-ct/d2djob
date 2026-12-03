@@ -80,7 +80,7 @@ export function CityArticle({
                     <span className="font-medium">{job.title}</span>
                     {job.isSample ? (
                       <span className="badge-sample">
-                        Sample
+                        Example
                       </span>
                     ) : null}
                   </span>

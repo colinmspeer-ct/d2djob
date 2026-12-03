@@ -28,7 +28,7 @@ const faqs: Faq[] = [
   {
     question: "Which door to door sales jobs are on this hub?",
     answer:
-      "Published listings for fiber, pest control, roofing, windows and doors, window cleaning, exterior cleaning, and other exterior sales. Sample badges mean the record is demo data, not a live offer.",
+      "Published listings for fiber, pest control, roofing, windows and doors, window cleaning, exterior cleaning, and other exterior sales. Example badges mean the record is an example, not a live offer.",
   },
   {
     question: "Why are some cities missing from fiber filters?",
@@ -38,7 +38,7 @@ const faqs: Faq[] = [
   {
     question: "How do I read a d2d sales job listing?",
     answer:
-      "Check the city, the product, the season, and how pay is described. Commission on a signature is not the same as commission on an install. The dollar amount, if any, is on that listing and may be a sample.",
+      "Check the city, the product, the season, and how pay is described. Commission on a signature is not the same as commission on an install. The dollar amount, if any, is on that listing and may be an example.",
   },
 ];
 
@@ -70,7 +70,7 @@ export default async function JobsPage() {
           <ListingFilters basePath="/jobs" industry="" location="" />
         </div>
         <p className="mt-6 text-sm text-muted-foreground" data-filter-count>
-          {jobs.length} {jobs.length === 1 ? "listing" : "listings"}. A Sample badge means the record is demo data, not a
+          {jobs.length} {jobs.length === 1 ? "listing" : "listings"}. An Example badge means the record is not a
           live requisition.
         </p>
         {jobs.length === 0 ? (
@@ -96,7 +96,7 @@ export default async function JobsPage() {
                       </p>
                     </div>
                     {job.isSample ? (
-                      <span className="badge-sample">Sample</span>
+                      <span className="badge-sample">Example</span>
                     ) : null}
                   </div>
                   <p className="mt-3 text-sm leading-relaxed">{payLine(job)}</p>

@@ -97,6 +97,13 @@ export function livePages(): LivePage[] {
     })
   }
 
+  pages.push({
+    group: "profiles",
+    title: "Rep profiles",
+    path: slash("/candidates"),
+    lastmod: contentDate,
+  })
+
   pages.push(
     { group: "site", title: "Field app for reps", path: slash("/app"), lastmod: contentDate },
     { group: "site", title: "Home", path: "/", lastmod: contentDate },

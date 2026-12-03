@@ -11,6 +11,7 @@ import { ProfileCard } from "@/components/profile-card";
 import { industries } from "@/data/industries";
 import { fiberMarkets, locations } from "@/data/locations";
 import { listPublicCandidates } from "@/lib/queries";
+import { ogImage } from "@/lib/seo";
 import { siteName, siteUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -22,6 +23,13 @@ export const metadata: Metadata = {
     title: "D2D Job — door-to-door sales reps",
     description: "Approved reps, without the phone number. Invite the ones you want to meet.",
     url: "/",
+    images: [ogImage],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "D2D Job — door-to-door sales reps",
+    description: "Approved reps, without the phone number. Invite the ones you want to meet.",
+    images: [ogImage.url],
   },
 };
 
@@ -253,8 +261,8 @@ export default async function Home() {
         <div className="mx-auto max-w-[1200px] px-6 py-8">
           <ListingFilters basePath="/" industry="" location="" showTravel />
           <p className="mt-6 text-sm text-muted-foreground" data-filter-count>
-            {candidates.length} {candidates.length === 1 ? "profile" : "profiles"}. Profiles marked Sample are fictional
-            demo records.
+            {candidates.length} {candidates.length === 1 ? "profile" : "profiles"}. Profiles marked Example are fictional
+            records, not people you can hire.
           </p>
           {candidates.length === 0 ? (
             <p className="mt-8 rounded-3xl border border-border bg-card px-5 py-10 text-center">

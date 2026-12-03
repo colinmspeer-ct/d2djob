@@ -16,11 +16,11 @@ export default function HtmlSitemapPage() {
 
   return (
     <PageShell>
-      <article className="mx-auto grid max-w-3xl gap-8 px-4 py-10">
+      <article className="mx-auto grid max-w-3xl gap-8 px-6 py-14">
         <header className="grid gap-3">
-          <h1 className="text-4xl leading-[1.05] sm:text-5xl">Sitemap</h1>
+          <h1 className="h-hero text-[clamp(2.5rem,5vw,4rem)]">Sitemap</h1>
           <p className="text-lg leading-relaxed">
-            {pages.length} live pages. Placeholder city URLs are not listed. The XML index is{" "}
+            {pages.length} live pages. City URLs that are not built yet are not listed. The XML index is{" "}
             <a className="prose-link" href="/sitemap-index.xml">
               sitemap-index.xml
             </a>{" "}

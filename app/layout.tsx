@@ -1,7 +1,8 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Instrument_Serif, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { siteUrl } from "@/lib/site";
+import { ogImage } from "@/lib/seo";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -39,7 +40,20 @@ export const metadata: Metadata = {
     siteName: "D2D Job",
     title: "D2D Job — door-to-door sales reps",
     description: "Approved reps, without the phone number.",
+    images: [ogImage],
   },
+  twitter: {
+    card: "summary_large_image",
+    title: "D2D Job — door-to-door sales reps",
+    description: "Approved reps, without the phone number.",
+    images: [ogImage.url],
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0a0a0a",
+  width: "device-width",
+  initialScale: 1,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

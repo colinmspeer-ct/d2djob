@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import { ThemeToggle } from "@/components/theme-toggle"
 import { useEffect, useRef, useState, useSyncExternalStore } from "react"
 import { industries } from "@/data/industries"
 import {
@@ -247,13 +248,14 @@ export function FieldApp() {
 
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col bg-background">
-      <div className="h-1.5 bg-clay" />
+      <div className="h-1.5 bg-foreground" />
       <div className="flex-1 px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-28">
         <AppHeader
           heading="h1"
           title={screenTitle(screen, editingId !== null)}
           aside={
-            <div className="flex flex-col items-end gap-1 pt-1 text-xs">
+            <div className="flex flex-col items-end gap-2 pt-1 text-xs">
+              <ThemeToggle className="rounded-full p-2 text-muted-foreground transition-colors hover:bg-surface-muted hover:text-foreground" />
               <Link className="text-muted-foreground hover:text-foreground" href="/app">
                 About
               </Link>
@@ -291,7 +293,7 @@ export function FieldApp() {
                         meta={stopMeta(lead)}
                         status={lead.status}
                         action={
-                          <button type="button" className="shrink-0 text-sm font-medium text-clay" onClick={() => editLead(lead)}>
+                          <button type="button" className="shrink-0 text-sm font-medium text-foreground underline underline-offset-4" onClick={() => editLead(lead)}>
                             Edit
                           </button>
                         }
@@ -318,7 +320,7 @@ export function FieldApp() {
                     <p className="text-sm leading-relaxed">
                       {gps.latitude.toFixed(5)}, {gps.longitude.toFixed(5)}{" "}
                       <a
-                        className="font-medium text-clay hover:underline"
+                        className="font-medium text-foreground underline underline-offset-4"
                         href={`https://maps.google.com/?q=${gps.latitude},${gps.longitude}`}
                       >
                         Map
@@ -358,7 +360,7 @@ export function FieldApp() {
                 ) : null}
               </div>
               {editingId ? (
-                <button type="button" className="text-sm font-medium text-clay" onClick={resetForm}>
+                <button type="button" className="text-sm font-medium text-foreground underline underline-offset-4" onClick={resetForm}>
                   Start a new stop
                 </button>
               ) : null}
@@ -413,7 +415,7 @@ export function FieldApp() {
                         meta={stopMeta(lead)}
                         status={lead.status}
                         action={
-                          <button type="button" className="shrink-0 text-sm font-medium text-clay" onClick={() => editLead(lead)}>
+                          <button type="button" className="shrink-0 text-sm font-medium text-foreground underline underline-offset-4" onClick={() => editLead(lead)}>
                             Edit
                           </button>
                         }
@@ -474,17 +476,17 @@ export function FieldApp() {
               )}
               <ul className="grid gap-2 text-sm">
                 <li>
-                  <Link className="font-medium text-clay hover:underline" href="/app">
+                  <Link className="font-medium text-foreground underline underline-offset-4" href="/app">
                     About the field app
                   </Link>
                 </li>
                 <li>
-                  <Link className="font-medium text-clay hover:underline" href="/">
+                  <Link className="font-medium text-foreground underline underline-offset-4" href="/">
                     D2D Job desk
                   </Link>
                 </li>
                 <li>
-                  <Link className="font-medium text-clay hover:underline" href="/sitemap">
+                  <Link className="font-medium text-foreground underline underline-offset-4" href="/sitemap">
                     Sitemap
                   </Link>
                 </li>
@@ -565,7 +567,7 @@ function FollowGroup({ label, leads, onEdit }: { label: string; leads: Lead[]; o
               meta={`${lead.followUpOn ? formatDay(lead.followUpOn) : ""} · ${statusLabel(lead.status)}${lead.address ? ` · ${lead.address}` : ""}`}
               status={lead.status}
               action={
-                <button type="button" className="shrink-0 text-sm font-medium text-clay" onClick={() => onEdit(lead)}>
+                <button type="button" className="shrink-0 text-sm font-medium text-foreground underline underline-offset-4" onClick={() => onEdit(lead)}>
                   Edit
                 </button>
               }

@@ -59,6 +59,7 @@ const htmlFiles = walk(out).filter((file) => file.endsWith(".html") && !file.end
 for (const file of htmlFiles) {
   const html = fs.readFileSync(file, "utf8")
   assert.equal(/TODO|\[COLIN/i.test(html), false, file)
+  assert.equal(/this preview/i.test(html), false, `preview copy in ${file}`)
   assert.match(html, /href="[^"]*sitemap\/?"/, file)
 }
 
