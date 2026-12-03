@@ -164,9 +164,9 @@ export function GiveawayFlow() {
   }
 
   return (
-    <div className="rounded-3xl bg-card p-6 ring-1 ring-foreground/10 sm:p-8" id="enter">
+    <div className="rounded-2xl bg-card p-4 ring-1 ring-foreground/10 sm:rounded-3xl sm:p-8" id="enter">
       {step !== "email" ? (
-        <div className="mb-6" role="group" aria-label="Entry progress">
+        <div className="mb-4 sm:mb-6" role="group" aria-label="Entry progress">
           <div className="mb-2 flex items-center justify-between text-sm text-muted-foreground">
             <span>{step === "done" ? "You're in" : "You're almost done"}</span>
             <span className="num">{progress[step]}%</span>
@@ -184,17 +184,12 @@ export function GiveawayFlow() {
             />
           </div>
         </div>
-      ) : (
-        <p className="eyebrow mb-4">Step 1 of 2</p>
-      )}
+      ) : null}
 
       {step === "email" ? (
-        <form onSubmit={submitEmail} className="grid gap-4" noValidate>
+        <form onSubmit={submitEmail} className="grid gap-3 sm:gap-4" noValidate>
           <div>
-            <h2 className="text-2xl font-medium tracking-tight">Join the newsletter. Get in the drawing.</h2>
-            <p className="mt-2 text-muted-foreground">
-              The best door-to-door jobs and rep tips, in your inbox. Start with your email.
-            </p>
+            <h2 className="text-xl font-medium tracking-tight sm:text-2xl">Enter your email</h2>
           </div>
           <div className="grid gap-2">
             <label htmlFor="gw-email" className="text-sm font-medium">
@@ -202,9 +197,14 @@ export function GiveawayFlow() {
             </label>
             <input
               id="gw-email"
+              name="email"
               type="email"
               inputMode="email"
               autoComplete="email"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              enterKeyHint="go"
               required
               placeholder="you@example.com"
               value={email}
@@ -217,7 +217,7 @@ export function GiveawayFlow() {
           <button type="submit" className={buttonClass} disabled={busy || !email.includes("@")}>
             {busy ? "Saving…" : "Enter to win AirPods"}
           </button>
-          <p className="text-sm leading-relaxed text-muted-foreground">
+          <p className="text-xs leading-snug text-muted-foreground sm:text-sm sm:leading-relaxed">
             By joining you agree to get the D2D Job newsletter by email. Unsubscribe any time. No purchase necessary.
             See the{" "}
             <Link className="prose-link" href="/airpods/rules/">
@@ -233,14 +233,14 @@ export function GiveawayFlow() {
       ) : null}
 
       {step === "phone" ? (
-        <form onSubmit={sendCode} className="grid gap-4" noValidate>
+        <form onSubmit={sendCode} className="grid gap-3 sm:gap-4" noValidate>
           <div>
-            <h2 ref={heading} tabIndex={-1} className="text-2xl font-medium tracking-tight outline-none">
+            <h2 ref={heading} tabIndex={-1} className="text-xl font-medium tracking-tight outline-none sm:text-2xl">
               You&apos;re almost done!
             </h2>
-            <p className="mt-2 text-muted-foreground">
-              Your email is saved. Enter your mobile number and verify it with a text code to be entered in the AirPods
-              drawing. No verified phone, no entry.
+            <p className="mt-1 text-sm leading-snug text-muted-foreground sm:mt-2 sm:text-base sm:leading-relaxed">
+              Enter your mobile number and verify it with a text code to be entered in the AirPods drawing. No verified
+              phone, no entry.
             </p>
           </div>
           <div className="grid gap-2">
@@ -249,9 +249,12 @@ export function GiveawayFlow() {
             </label>
             <input
               id="gw-phone"
+              name="phone"
               type="tel"
               inputMode="tel"
               autoComplete="tel-national"
+              autoCorrect="off"
+              enterKeyHint="send"
               placeholder="(555) 123-4567"
               value={phone}
               onChange={(e) => setPhone(formatPhone(e.target.value))}
@@ -260,21 +263,21 @@ export function GiveawayFlow() {
             />
           </div>
           <HoneyPot value={website} onChange={setWebsite} />
-          <label className="flex items-start gap-3 text-sm leading-relaxed">
+          <label className="flex min-h-11 items-start gap-3 text-sm leading-snug sm:leading-relaxed">
             <input
               type="checkbox"
               checked={consentVerify}
               onChange={(e) => setConsentVerify(e.target.checked)}
-              className="mt-1 size-5 shrink-0 accent-[hsl(0_0%_97%)]"
+              className="mt-0.5 size-6 shrink-0 accent-[hsl(0_0%_97%)]"
             />
             <span>{smsVerifyConsent}</span>
           </label>
-          <label className="flex items-start gap-3 text-sm leading-relaxed text-muted-foreground">
+          <label className="flex min-h-11 items-start gap-3 text-sm leading-snug text-muted-foreground sm:leading-relaxed">
             <input
               type="checkbox"
               checked={consentMarketing}
               onChange={(e) => setConsentMarketing(e.target.checked)}
-              className="mt-1 size-5 shrink-0 accent-[hsl(0_0%_97%)]"
+              className="mt-0.5 size-6 shrink-0 accent-[hsl(0_0%_97%)]"
             />
             <span>{smsMarketingConsent}</span>
           </label>
@@ -296,9 +299,9 @@ export function GiveawayFlow() {
       ) : null}
 
       {step === "code" ? (
-        <form onSubmit={verify} className="grid gap-4" noValidate>
+        <form onSubmit={verify} className="grid gap-3 sm:gap-4" noValidate>
           <div>
-            <h2 ref={heading} tabIndex={-1} className="text-2xl font-medium tracking-tight outline-none">
+            <h2 ref={heading} tabIndex={-1} className="text-xl font-medium tracking-tight outline-none sm:text-2xl">
               Enter your code
             </h2>
             <p className="mt-2 text-muted-foreground">
@@ -311,9 +314,14 @@ export function GiveawayFlow() {
             </label>
             <input
               id="gw-code"
+              name="one-time-code"
               type="text"
               inputMode="numeric"
               autoComplete="one-time-code"
+              autoCorrect="off"
+              autoCapitalize="none"
+              pattern="[0-9]*"
+              enterKeyHint="done"
               maxLength={6}
               placeholder="123456"
               value={code}
