@@ -6,7 +6,8 @@ const CONSENT_TEXT_VERSION = "sms-consent-2026-12-draft-1"
 const TEST_CODE = "000000"
 const MAX_SENDS_PER_DAY = Number(Deno.env.get("MAX_SENDS_PER_DAY") ?? "300")
 
-// Step 2: save the phone and required experience answers, then text a 6-digit code.
+// Step 2: save the phone and text a 6-digit code. Experience answers are accepted if sent
+// so the previous combined phone+profile page keeps working until the frontend deploy finishes.
 Deno.serve(async (req) => {
   const body = await begin(req)
   if (body instanceof Response) return body

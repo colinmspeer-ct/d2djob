@@ -2,8 +2,8 @@ import {
   admin, allow, begin, hlConfigured, hlSync, ipHash, json, parseProfile, profileTags, profileTokenHash, str,
 } from "../_shared/lib.ts"
 
-// Optional write path for already-entered leads. The live form saves the profile
-// with send-code instead. Auth is the one-time profile token, not a public lead id.
+// Required post-verify experience answers. Entry is already counted.
+// Auth is the one-time profile token issued by verify-code, not a public lead id.
 Deno.serve(async (req) => {
   const body = await begin(req)
   if (body instanceof Response) return body
