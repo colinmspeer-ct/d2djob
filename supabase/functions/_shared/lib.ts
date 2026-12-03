@@ -169,8 +169,19 @@ export async function hlSync(opts: { email: string; phone?: string | null; tags:
   return id
 }
 
-export async function hlSendSms(contactId: string, message: string) {
-  await hl("/conversations/messages", { type: "SMS", contactId, message }, "2021-04-15")
+// ---------------------------------------------------------------------- Quo
+// Texts go out through the Quo (OpenPhone) public API from the Swyft Solutions number.
+
+export const quoConfigured = () => Boolean(Deno.env.get("QUO_API_KEY"))
+const QUO_DEFAULT_FROM = "+17173666714" // Swyft Solutions LLC line. Override with the QUO_FROM secret.
+
+export async function quoSend(to: string, content: string) {
+  const res = await fetch("https://api.quo.com/v1/messages", {
+    method: "POST",
+    headers: { authorization: Deno.env.get("QUO_API_KEY")!, "content-type": "application/json" },
+    body: JSON.stringify({ content, from: Deno.env.get("QUO_FROM") ?? QUO_DEFAULT_FROM, to: [to] }),
+  })
+  if (!res.ok) throw new Error(`quo send ${res.status}`)
 }
 
 // ------------------------------------------------------------ Twilio Verify
@@ -200,14 +211,11 @@ export async function twilioCheck(phone: string, code: string): Promise<boolean>
   return r.ok && r.data.status === "approved"
 }
 
-/** Which real SMS provider is configured. HighLevel wins if both are set unless SMS_PROVIDER says otherwise. */
-export function smsProvider(): "highlevel" | "twilio_verify" | "none" {
+/** Which real SMS provider is configured. Quo is the default. HighLevel is only used for contacts and tags. */
+export function smsProvider(): "quo" | "twilio_verify" | "none" {
   const pref = Deno.env.get("SMS_PROVIDER")
   if (pref === "twilio_verify" && twilioConfigured()) return "twilio_verify"
-  if (pref === "highlevel" && hlConfigured()) return "highlevel"
-  if (!pref) {
-    if (hlConfigured()) return "highlevel"
-    if (twilioConfigured()) return "twilio_verify"
-  }
+  if ((!pref || pref === "quo") && quoConfigured()) return "quo"
+  if (!pref && twilioConfigured()) return "twilio_verify"
   return "none"
 }

@@ -1,5 +1,5 @@
 import {
-  admin, allow, begin, cleanPhone, codeHash, hlSendSms, hlSync, ipHash, json, RULES_VERSION, smsProvider, str, twilioStart,
+  admin, allow, begin, cleanPhone, codeHash, hlConfigured, hlSync, ipHash, json, quoSend, RULES_VERSION, smsProvider, str, twilioStart,
 } from "../_shared/lib.ts"
 
 const CONSENT_TEXT_VERSION = "sms-consent-2026-12-draft-1"
@@ -66,10 +66,18 @@ Deno.serve(async (req) => {
     } else {
       const code = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1_000_000).padStart(6, "0")
       hash = await codeHash(lead.id, code)
-      const contactId = await hlSync({ email: lead.email, phone: phone.e164, tags: ["d2djob-newsletter"], source: "d2djob.com/airpods" })
-      if (!contactId) throw new Error("no contact")
-      await admin.from("giveaway_leads").update({ hl_contact_id: contactId, hl_synced_at: new Date().toISOString(), hl_error: null }).eq("id", lead.id)
-      await hlSendSms(contactId, `D2D Job: your AirPods drawing code is ${code}. It expires in 10 minutes. Msg&data rates may apply. Reply STOP to opt out, HELP for help.`)
+      await quoSend(
+        phone.e164,
+        `D2D Job: your AirPods drawing code is ${code}. It expires in 10 minutes. Msg&data rates may apply. Reply STOP to opt out, HELP for help.`,
+      )
+    }
+    // Contacts go to HighLevel for follow-up. A HighLevel problem never blocks the code.
+    if (hlConfigured() && !phone.isTest) {
+      const work = hlSync({ email: lead.email, phone: phone.e164, tags: ["d2djob-newsletter"], source: "d2djob.com/airpods" })
+        .then((id) => admin.from("giveaway_leads").update({ hl_contact_id: id, hl_synced_at: new Date().toISOString(), hl_error: null }).eq("id", lead.id))
+        .catch((e) => admin.from("giveaway_leads").update({ hl_error: String(e.message).slice(0, 200) }).eq("id", lead.id))
+      // @ts-ignore EdgeRuntime is provided by Supabase
+      if (typeof EdgeRuntime !== "undefined") EdgeRuntime.waitUntil(work)
     }
   } catch (e) {
     console.error("send failed", String((e as Error).message).slice(0, 120))
