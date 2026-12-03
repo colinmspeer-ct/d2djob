@@ -20,18 +20,16 @@ Deno.serve(async (req) => {
   if (body.sms_consent !== true) return json(req, { error: "consent_required" }, 400)
 
   const ip = await ipHash(req)
-  if (!(await allow("send-code-ip", ip, 8, 60))) return json(req, { error: "rate_limited" }, 429)
+  if (!(await allow("send-code-ip", ip, 20, 60))) return json(req, { error: "rate_limited" }, 429)
 
   const { data: lead } = await admin.from("giveaway_leads").select("id,email,status,hl_contact_id").eq("id", leadId).maybeSingle()
   if (!lead) return json(req, { error: "invalid_lead" }, 404)
   if (lead.status === "entered") return json(req, { error: "already_entered" }, 409)
 
-  // One verified entry per phone number.
-  if (!phone.isTest) {
-    const { data: taken } = await admin
-      .from("giveaway_leads").select("id").eq("phone_e164", phone.e164).not("phone_verified_at", "is", null).eq("is_test", false).neq("id", lead.id).maybeSingle()
-    if (taken) return json(req, { error: "phone_already_entered" }, 409)
-  }
+  // One verified entry per phone, including fictional 555-01xx test numbers.
+  const { data: taken } = await admin
+    .from("giveaway_leads").select("id").eq("phone_e164", phone.e164).not("phone_verified_at", "is", null).neq("id", lead.id).maybeSingle()
+  if (taken) return json(req, { error: "phone_already_entered" }, 409)
 
   const hourAgo = new Date(Date.now() - 3_600_000).toISOString()
   const dayAgo = new Date(Date.now() - 86_400_000).toISOString()

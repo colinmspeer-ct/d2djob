@@ -13,7 +13,7 @@ Deno.serve(async (req) => {
   if (!code || code.length !== 6) return json(req, { error: "invalid_code" }, 400)
 
   const ip = await ipHash(req)
-  if (!(await allow("verify-code", ip, 20, 60))) return json(req, { error: "rate_limited" }, 429)
+  if (!(await allow("verify-code", ip, 40, 60))) return json(req, { error: "rate_limited" }, 429)
 
   const { data: lead } = await admin.from("giveaway_leads").select("id,email,phone_e164,status,ref_code,is_test,sms_marketing_opt_in").eq("id", leadId).maybeSingle()
   if (!lead || !lead.phone_e164) return json(req, { error: "invalid_lead" }, 404)

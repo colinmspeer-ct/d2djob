@@ -13,7 +13,7 @@ Deno.serve(async (req) => {
   if (body.email_consent !== true) return json(req, { error: "consent_required" }, 400)
 
   const ip = await ipHash(req)
-  if (!(await allow("submit-email", ip, 12, 60))) return json(req, { error: "rate_limited" }, 429)
+  if (!(await allow("submit-email", ip, 30, 60))) return json(req, { error: "rate_limited" }, 429)
 
   const row = {
     email,

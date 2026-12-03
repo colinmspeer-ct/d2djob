@@ -27,3 +27,5 @@ With none of these set, only the fictional 555-01xx test numbers work (code `000
 
 Supabase CLI: `supabase functions deploy submit-email send-code verify-code --no-verify-jwt --project-ref vrykkoqgkkliqihfvgrv`.
 The shared helper lives in `functions/_shared/lib.ts`.
+
+The per-IP caps are 30 email submits, 20 code sends, and 40 verifies per hour. A verified phone (including test 555-01xx numbers) can only be entered once.
