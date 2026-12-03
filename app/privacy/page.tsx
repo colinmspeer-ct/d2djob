@@ -41,6 +41,16 @@ export default function PrivacyPage() {
           </ul>
         </section>
         <section className="grid gap-3">
+          <h2 className="text-2xl">Newsletter and AirPods drawing</h2>
+          <p className="leading-relaxed">
+            If you join the newsletter or enter the AirPods drawing at d2djob.com/airpods, we collect your email
+            address, your mobile number once you verify it, the consent choices you make, and the ad or link you came
+            from. We use them to send the newsletter, to confirm your entry with a one-time text code, to run the drawing
+            and notify the winner, and, only if you opt in, to send job alerts by text. You can unsubscribe from email at
+            any time and reply STOP to any text.
+          </p>
+        </section>
+        <section className="grid gap-3">
           <h2 className="text-2xl">Sale of personal information</h2>
           <p className="leading-relaxed">We do not sell personal information.</p>
         </section>
