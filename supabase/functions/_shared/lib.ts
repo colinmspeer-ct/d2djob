@@ -221,8 +221,8 @@ export function smsProvider(): "quo" | "twilio_verify" | "none" {
 }
 
 // --------------------------------------------------------- Profile token
-// Issued only after a successful phone verify. The plaintext token is returned
-// once to the page; only the hash is stored. save-profile requires this token.
+// Kept for save-profile on already-entered leads. The live form now saves the
+// profile with send-code, so a token is not issued for the main entry flow.
 
 export function newProfileToken(): string {
   return [...crypto.getRandomValues(new Uint8Array(32))].map((b) => b.toString(16).padStart(2, "0")).join("")
@@ -256,4 +256,39 @@ export function profileTags(profile: { trade: string; role?: string | null; tenu
   if (profile.role) tags.push(`d2djob-role-${profile.role}`)
   if (profile.tenure) tags.push(`d2djob-tenure-${profile.tenure}`)
   return tags
+}
+
+export type ProfileAnswers = {
+  trade: ProfileTrade
+  trade_other: string | null
+  role: ProfileRole | null
+  tenure: ProfileTenure | null
+}
+
+export function hasProfileFields(body: Record<string, unknown>): boolean {
+  return Boolean(str(body.trade, 40) || str(body.trade_other, 80) || str(body.role, 20) || str(body.tenure, 20))
+}
+
+/** Validate trade/role/tenure. Role and tenure are required unless the trade is not_d2d. */
+export function parseProfile(body: Record<string, unknown>): { ok: true; profile: ProfileAnswers } | { ok: false; error: string } {
+  const trade = str(body.trade, 40)
+  const tradeOther = str(body.trade_other, 80)
+  const role = str(body.role, 20)
+  const tenure = str(body.tenure, 20)
+  if (!trade || !(PROFILE_TRADES as readonly string[]).includes(trade)) return { ok: false, error: "trade_required" }
+  if (trade === "other" && !tradeOther) return { ok: false, error: "trade_other_required" }
+  if (trade === "not_d2d") {
+    return { ok: true, profile: { trade: "not_d2d", trade_other: null, role: null, tenure: null } }
+  }
+  if (!role || !(PROFILE_ROLES as readonly string[]).includes(role)) return { ok: false, error: "role_required" }
+  if (!tenure || !(PROFILE_TENURES as readonly string[]).includes(tenure)) return { ok: false, error: "tenure_required" }
+  return {
+    ok: true,
+    profile: {
+      trade: trade as ProfileTrade,
+      trade_other: trade === "other" ? tradeOther : null,
+      role: role as ProfileRole,
+      tenure: tenure as ProfileTenure,
+    },
+  }
 }

@@ -1,4 +1,4 @@
--- Optional post-entry trade/role/tenure answers. Not required for the drawing.
+-- Trade/role/tenure answers. Saved with the phone on send-code. Not required for drawing eligibility.
 -- The plaintext profile token is never stored; only a hash and expiry are.
 alter table public.giveaway_leads
   add column if not exists profile jsonb,
