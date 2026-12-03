@@ -5,7 +5,7 @@ Supabase project `d2djob-giveaway` (ref `vrykkoqgkkliqihfvgrv`). Public Edge Fun
 - `submit-email`: saves the email as a partial lead (`status = email_only`), returns a lead id.
 - `send-code`: validates a US mobile number, stores consent text, and texts a 6-digit code through the Quo API from the Swyft Solutions number (+1 267-651-9760). If experience answers are included (previous form), they are saved too.
 - `verify-code`: checks the code. Only then `status = entered` and the HighLevel tag `airpods-entered` is added. Phone verification is what completes the drawing entry. Returns a short-lived `profile_token` for the required experience step.
-- `save-profile`: saves required trade/role/tenure answers. Requires the `profile_token` from verify-code. HighLevel tags like `d2djob-profile` and `d2djob-trade-fiber` are added when configured.
+- `save-profile`: saves required trade/role/tenure answers and a 5-digit US ZIP (`profile.zip`, plus `profile.state` when it can be derived). Requires the `profile_token` from verify-code. HighLevel tags like `d2djob-profile` and `d2djob-trade-fiber` are added when configured.
 
 Tables: `giveaway_leads` (including `profile` jsonb after the experience step, or earlier if sent with the phone), `giveaway_otps`, `giveaway_hits` (rate limits). RLS is on, no policies, so only the service role reads them.
 
