@@ -1,5 +1,6 @@
 // Meta pixel hooks. Without a pixel id this only logs to the console in development.
 // Lead fires when the email is saved. CompleteRegistration fires when the phone is verified.
+// ProfileComplete (custom) fires if they save the optional post-entry profile.
 
 type Fbq = (...args: unknown[]) => void
 
@@ -29,8 +30,8 @@ export function loadPixel(pixelId: string | null) {
   fbq("track", "PageView")
 }
 
-export function trackEvent(name: "Lead" | "CompleteRegistration", params?: Record<string, unknown>) {
+export function trackEvent(name: "Lead" | "CompleteRegistration" | "ProfileComplete", params?: Record<string, unknown>) {
   if (typeof window === "undefined") return
-  if (window.fbq) window.fbq("track", name, params)
+  if (window.fbq) window.fbq(name === "ProfileComplete" ? "trackCustom" : "track", name, params)
   else if (process.env.NODE_ENV !== "production") console.info("[pixel placeholder]", name, params)
 }

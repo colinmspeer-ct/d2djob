@@ -4,9 +4,10 @@ Supabase project `d2djob-giveaway` (ref `vrykkoqgkkliqihfvgrv`). Three public Ed
 
 - `submit-email`: saves the email as a partial lead (`status = email_only`), returns a lead id.
 - `send-code`: validates a US mobile number, stores consent text, texts a 6-digit code through the Quo API from the Swyft Solutions number (+1 267-651-9760).
-- `verify-code`: checks the code. Only then `status = entered` and the HighLevel tag `airpods-entered` is added.
+- `verify-code`: checks the code. Only then `status = entered` and the HighLevel tag `airpods-entered` is added. Returns a short-lived `profile_token` for the optional profile step.
+- `save-profile`: saves optional trade/role/tenure answers. Requires the `profile_token` from verify-code. Entry is already valid if they skip. HighLevel tags like `d2djob-profile` and `d2djob-trade-fiber` are added when configured.
 
-Tables: `giveaway_leads`, `giveaway_otps`, `giveaway_hits` (rate limits). RLS is on, no policies, so only the service role reads them.
+Tables: `giveaway_leads` (including optional `profile` jsonb after entry), `giveaway_otps`, `giveaway_hits` (rate limits). RLS is on, no policies, so only the service role reads them.
 
 ## Secrets (Edge Function secrets, never committed)
 
@@ -25,7 +26,7 @@ With none of these set, only the fictional 555-01xx test numbers work (code `000
 
 ## Deploy
 
-Supabase CLI: `supabase functions deploy submit-email send-code verify-code --no-verify-jwt --project-ref vrykkoqgkkliqihfvgrv`.
+Supabase CLI: `supabase functions deploy submit-email send-code verify-code save-profile --no-verify-jwt --project-ref vrykkoqgkkliqihfvgrv`.
 The shared helper lives in `functions/_shared/lib.ts`.
 
 The per-IP caps are 30 email submits, 20 code sends, and 40 verifies per hour. A verified phone (including test 555-01xx numbers) can only be entered once.
