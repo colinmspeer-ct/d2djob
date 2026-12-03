@@ -20,7 +20,7 @@ const crumbs: Crumb[] = [
   { name: "Rep profiles", path: "/candidates" },
 ]
 
-export const instant = false
+export const instant = false;
 
 export default async function CandidatesPage() {
   const candidates = await listPublicCandidates("", "", false)
