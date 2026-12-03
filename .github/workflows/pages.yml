@@ -40,6 +40,7 @@ jobs:
         env:
           STATIC_EXPORT: "1"
           NEXT_PUBLIC_SITE_URL: https://d2djob.com
+          NEXT_PUBLIC_META_PIXEL_ID: "2702242610196050"
           DATABASE_URL: file:./dev.db
           ADMIN_PASSWORD: pages-build-unused
           ADMIN_SESSION_SECRET: pages-build-unused-secret

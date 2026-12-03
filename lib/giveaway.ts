@@ -7,7 +7,7 @@ export const giveaway = {
   apiBase:
     process.env.NEXT_PUBLIC_GIVEAWAY_API ?? "https://vrykkoqgkkliqihfvgrv.supabase.co/functions/v1",
   /** Meta pixel id. Leave unset until the ad account pixel is chosen. */
-  pixelId: process.env.NEXT_PUBLIC_META_PIXEL_ID ?? null,
+  pixelId: process.env.NEXT_PUBLIC_META_PIXEL_ID ?? "2702242610196050",
 
   sponsor: "D2D Job, a recruiting desk of Swyft Solutions LLC (dba Swyft Marketing)",
   sponsorShort: "D2D Job",

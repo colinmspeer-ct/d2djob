@@ -3,7 +3,7 @@
 Supabase project `d2djob-giveaway` (ref `vrykkoqgkkliqihfvgrv`). Three public Edge Functions (`verify_jwt = false`, CORS limited to d2djob.com and the preview Worker):
 
 - `submit-email`: saves the email as a partial lead (`status = email_only`), returns a lead id.
-- `send-code`: validates a US mobile number, stores consent text, texts a 6-digit code through the Quo API from the Swyft Solutions number (+1 717-366-6714).
+- `send-code`: validates a US mobile number, stores consent text, texts a 6-digit code through the Quo API from the Swyft Solutions number (+1 267-651-9760).
 - `verify-code`: checks the code. Only then `status = entered` and the HighLevel tag `airpods-entered` is added.
 
 Tables: `giveaway_leads`, `giveaway_otps`, `giveaway_hits` (rate limits). RLS is on, no policies, so only the service role reads them.
@@ -13,7 +13,7 @@ Tables: `giveaway_leads`, `giveaway_otps`, `giveaway_hits` (rate limits). RLS is
 | Secret | Purpose |
 | --- | --- |
 | `QUO_API_KEY` | Quo (OpenPhone) API key. Required to text real numbers |
-| `QUO_FROM` | optional sender override, default +17173666714 |
+| `QUO_FROM` | optional sender override, default +12676519760 |
 | `HL_TOKEN` | HighLevel Private Integration token (scope: contacts.write). Contacts and tags only, no texting |
 | `HL_LOCATION_ID` | HighLevel sub-account for the contacts (D2D Job: CwrAMD3je8rv4yaBPX9z) |
 | `SMS_PROVIDER` | optional: `quo` (default) or `twilio_verify` |

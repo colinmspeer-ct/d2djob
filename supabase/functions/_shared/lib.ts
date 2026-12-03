@@ -173,7 +173,7 @@ export async function hlSync(opts: { email: string; phone?: string | null; tags:
 // Texts go out through the Quo (OpenPhone) public API from the Swyft Solutions number.
 
 export const quoConfigured = () => Boolean(Deno.env.get("QUO_API_KEY"))
-const QUO_DEFAULT_FROM = "+17173666714" // Swyft Solutions LLC line. Override with the QUO_FROM secret.
+const QUO_DEFAULT_FROM = "+12676519760" // Colin chose this Quo line. Override with the QUO_FROM secret.
 
 export async function quoSend(to: string, content: string) {
   const res = await fetch("https://api.quo.com/v1/messages", {
