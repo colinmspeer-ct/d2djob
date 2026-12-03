@@ -14,15 +14,15 @@ export const giveaway = {
   sponsorLocation: "Media, PA 19063",
   contactEmail: "colin@colinmspeer.com",
 
-  // Placeholders for Colin.
-  entryStart: null as string | null, // e.g. "January 5, 2027 at 12:00 a.m. ET"
-  entryEnd: null as string | null, // e.g. "January 31, 2027 at 11:59 p.m. ET"
-  drawingDate: null as string | null, // e.g. "February 3, 2027"
+  // Colin locked these on December 2, 2026 (America/New_York): December window, regular AirPods 4 at $129.
+  entryStart: "December 3, 2026 at 12:00 a.m. ET, or the date the drawing page goes live at d2djob.com/airpods, whichever is later" as string | null,
+  entryEnd: "December 31, 2026 at 11:59 p.m. ET" as string | null,
+  drawingDate: "January 5, 2027" as string | null, // Planned drawing date. Change only if go-live slips far enough to need more time.
   prizeModel: "Apple AirPods 4" as string | null,
-  prizeValue: "$129" as string | null, // Standard AirPods 4 U.S. ARV. See ads/copy.md for the Apple source. Confirm if the prize is the ANC model.
+  prizeValue: "$129" as string | null, // Colin confirmed standard (non-ANC) AirPods 4. Apple's U.S. retail at launch and the compare price still shown in December 2026.
   prizeCount: 1,
 
-  rulesVersion: "2026-12-draft-1",
+  rulesVersion: "2026-12-v1",
 } as const
 
 export const smsVerifyConsent =
