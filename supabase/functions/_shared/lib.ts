@@ -263,13 +263,53 @@ export type ProfileAnswers = {
   trade_other: string | null
   role: ProfileRole | null
   tenure: ProfileTenure | null
+  zip: string | null
+  state: string | null
 }
 
 export function hasProfileFields(body: Record<string, unknown>): boolean {
   return Boolean(str(body.trade, 40) || str(body.trade_other, 80) || str(body.role, 20) || str(body.tenure, 20))
 }
 
-/** Validate trade/role/tenure. Role and tenure are required unless the trade is not_d2d. */
+const ZIP_PREFIX_RANGES: [number, number, string][] = [
+  [5, 5, "NY"], [6, 7, "PR"], [8, 8, "VI"], [9, 9, "PR"], [10, 27, "MA"], [28, 29, "RI"],
+  [30, 38, "NH"], [39, 49, "ME"], [50, 59, "VT"], [60, 69, "CT"], [70, 89, "NJ"], [90, 99, "AE"],
+  [100, 149, "NY"], [150, 196, "PA"], [197, 199, "DE"], [200, 200, "DC"], [201, 201, "VA"],
+  [202, 205, "DC"], [206, 212, "MD"], [214, 219, "MD"], [220, 246, "VA"], [247, 268, "WV"],
+  [270, 289, "NC"], [290, 299, "SC"], [300, 319, "GA"], [320, 349, "FL"], [350, 369, "AL"],
+  [370, 385, "TN"], [386, 397, "MS"], [398, 399, "GA"], [400, 427, "KY"], [430, 459, "OH"],
+  [460, 479, "IN"], [480, 499, "MI"], [500, 528, "IA"], [530, 549, "WI"], [550, 567, "MN"],
+  [570, 577, "SD"], [580, 588, "ND"], [590, 599, "MT"], [600, 629, "IL"], [630, 658, "MO"],
+  [660, 679, "KS"], [680, 693, "NE"], [700, 714, "LA"], [716, 729, "AR"], [730, 749, "OK"],
+  [750, 799, "TX"], [800, 816, "CO"], [820, 831, "WY"], [832, 838, "ID"], [840, 847, "UT"],
+  [850, 865, "AZ"], [870, 884, "NM"], [889, 898, "NV"], [900, 961, "CA"], [962, 966, "AP"],
+  [967, 968, "HI"], [969, 969, "GU"], [970, 979, "OR"], [980, 994, "WA"], [995, 999, "AK"],
+]
+
+export function cleanZip(value: unknown): string | null {
+  if (typeof value !== "string" && typeof value !== "number") return null
+  const digits = String(value).replace(/\D/g, "").slice(0, 5)
+  return digits.length === 5 ? digits : null
+}
+
+export function stateFromZip(zip: string): string | null {
+  if (!/^\d{5}$/.test(zip)) return null
+  const n = Number(zip.slice(0, 3))
+  for (const [start, end, state] of ZIP_PREFIX_RANGES) {
+    if (n >= start && n <= end) return state
+  }
+  return null
+}
+
+function zipFields(body: Record<string, unknown>): { zip: string | null; state: string | null } | { error: string } {
+  const raw = body.zip
+  if (raw == null || raw === "") return { zip: null, state: null }
+  const zip = cleanZip(raw)
+  if (!zip) return { error: "zip_required" }
+  return { zip, state: stateFromZip(zip) }
+}
+
+/** Validate trade/role/tenure and optional ZIP. Role and tenure are required unless the trade is not_d2d. */
 export function parseProfile(body: Record<string, unknown>): { ok: true; profile: ProfileAnswers } | { ok: false; error: string } {
   const trade = str(body.trade, 40)
   const tradeOther = str(body.trade_other, 80)
@@ -277,8 +317,10 @@ export function parseProfile(body: Record<string, unknown>): { ok: true; profile
   const tenure = str(body.tenure, 20)
   if (!trade || !(PROFILE_TRADES as readonly string[]).includes(trade)) return { ok: false, error: "trade_required" }
   if (trade === "other" && !tradeOther) return { ok: false, error: "trade_other_required" }
+  const loc = zipFields(body)
+  if ("error" in loc) return { ok: false, error: loc.error }
   if (trade === "not_d2d") {
-    return { ok: true, profile: { trade: "not_d2d", trade_other: null, role: null, tenure: null } }
+    return { ok: true, profile: { trade: "not_d2d", trade_other: null, role: null, tenure: null, zip: loc.zip, state: loc.state } }
   }
   if (!role || !(PROFILE_ROLES as readonly string[]).includes(role)) return { ok: false, error: "role_required" }
   if (!tenure || !(PROFILE_TENURES as readonly string[]).includes(tenure)) return { ok: false, error: "tenure_required" }
@@ -289,6 +331,8 @@ export function parseProfile(body: Record<string, unknown>): { ok: true; profile
       trade_other: trade === "other" ? tradeOther : null,
       role: role as ProfileRole,
       tenure: tenure as ProfileTenure,
+      zip: loc.zip,
+      state: loc.state,
     },
   }
 }

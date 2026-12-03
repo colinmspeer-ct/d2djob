@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { giveaway, profileRoles, profileTenures, profileTrades, smsDisclosure, smsMarketingConsent, smsVerifyConsent } from "@/lib/giveaway"
+import { stateFromZip, stateName } from "@/lib/zip"
 import { loadPixel, trackEvent } from "./pixel"
 
 type Step = "email" | "phone" | "code" | "profile" | "done"
@@ -30,6 +31,7 @@ const errorCopy: Record<string, string> = {
   trade_other_required: "Tell us what you sell, or choose another option.",
   role_required: "Pick your role.",
   tenure_required: "Pick how long you've been in door-to-door.",
+  zip_required: "Enter a 5-digit US ZIP code.",
   unauthorized: "That step expired. Enter your email again to finish.",
   invalid_profile: "Check your answers and try again.",
 }
@@ -71,10 +73,11 @@ function formatPhone(value: string) {
 
 const progress: Record<Step, number> = { email: 0, phone: 33, code: 66, profile: 90, done: 100 }
 
-function profileReady(trade: string, tradeOther: string, role: string, tenure: string) {
+function profileReady(trade: string, tradeOther: string, role: string, tenure: string, zip: string) {
   if (!trade) return false
   if (trade === "other" && !tradeOther.trim()) return false
   if (trade !== "not_d2d" && (!role || !tenure)) return false
+  if (zip.length !== 5) return false
   return true
 }
 
@@ -103,6 +106,7 @@ export function GiveawayFlow() {
   const [tradeOther, setTradeOther] = useState("")
   const [role, setRole] = useState("")
   const [tenure, setTenure] = useState("")
+  const [zip, setZip] = useState("")
   const heading = useRef<HTMLHeadingElement>(null)
 
   useEffect(() => {
@@ -186,6 +190,7 @@ export function GiveawayFlow() {
     if (trade === "other" && !tradeOther.trim()) return errorCopy.trade_other_required
     if (trade !== "not_d2d" && !role) return errorCopy.role_required
     if (trade !== "not_d2d" && !tenure) return errorCopy.tenure_required
+    if (zip.length !== 5) return errorCopy.zip_required
     return null
   }
 
@@ -202,6 +207,7 @@ export function GiveawayFlow() {
       trade_other: trade === "other" ? tradeOther : null,
       role: trade === "not_d2d" ? null : role,
       tenure: trade === "not_d2d" ? null : tenure,
+      zip,
       website,
     })
     setBusy(false)
@@ -482,8 +488,35 @@ export function GiveawayFlow() {
             </fieldset>
           ) : null}
 
+          <div className="grid gap-2">
+            <label htmlFor="gw-zip" className="text-sm font-medium">
+              ZIP code
+            </label>
+            <input
+              id="gw-zip"
+              name="zip"
+              type="text"
+              inputMode="numeric"
+              autoComplete="postal-code"
+              autoCorrect="off"
+              pattern="[0-9]*"
+              enterKeyHint="done"
+              maxLength={5}
+              placeholder="19103"
+              value={zip}
+              onChange={(e) => setZip(e.target.value.replace(/\D/g, "").slice(0, 5))}
+              className={inputClass}
+              aria-describedby={zip.length === 5 ? "gw-zip-state" : error ? "gw-error" : undefined}
+            />
+            {zip.length === 5 && stateFromZip(zip) ? (
+              <p id="gw-zip-state" className="text-sm leading-snug text-muted-foreground">
+                {stateName(stateFromZip(zip))}
+              </p>
+            ) : null}
+          </div>
+
           <HoneyPot value={website} onChange={setWebsite} />
-          <button type="submit" className={buttonClass} disabled={busy || !profileReady(trade, tradeOther, role, tenure)}>
+          <button type="submit" className={buttonClass} disabled={busy || !profileReady(trade, tradeOther, role, tenure, zip)}>
             {busy ? "Saving…" : "Continue"}
           </button>
         </form>
