@@ -35,8 +35,8 @@ export default function AirpodsRulesPage() {
 
         {placeholdersOpen() ? (
           <p className="rounded-2xl border border-border-strong bg-muted p-4 text-sm leading-relaxed">
-            <strong>Draft rules.</strong> The highlighted fields are filled in before the drawing opens. Entries are not
-            accepted until they are.
+            <strong>Draft rules.</strong> The highlighted fields are filled in before the drawing opens. The drawing does
+            not open until they are.
           </p>
         ) : null}
 
