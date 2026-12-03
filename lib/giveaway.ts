@@ -18,8 +18,8 @@ export const giveaway = {
   entryStart: null as string | null, // e.g. "January 5, 2027 at 12:00 a.m. ET"
   entryEnd: null as string | null, // e.g. "January 31, 2027 at 11:59 p.m. ET"
   drawingDate: null as string | null, // e.g. "February 3, 2027"
-  prizeModel: null as string | null, // e.g. "Apple AirPods Pro (3rd generation)"
-  prizeValue: null as string | null, // approximate retail value, e.g. "$249"
+  prizeModel: "Apple AirPods 4" as string | null,
+  prizeValue: "$129" as string | null, // Standard AirPods 4 U.S. ARV. See ads/copy.md for the Apple source. Confirm if the prize is the ANC model.
   prizeCount: 1,
 
   rulesVersion: "2026-12-draft-1",

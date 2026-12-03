@@ -1,12 +1,13 @@
 import type { Metadata } from "next"
+import Image from "next/image"
 import Link from "next/link"
 import { PageShell } from "@/components/page-shell"
 import { GiveawayFlow } from "@/components/giveaway/giveaway-flow"
 import { seoMetadata } from "@/lib/seo"
 
-const title = "Win free AirPods"
+const title = "Win free AirPods 4"
 const description =
-  "Join the D2D Job newsletter for the best door-to-door jobs and rep tips, and enter the free AirPods drawing. No purchase necessary."
+  "Join the D2D Job newsletter for the best door-to-door jobs and rep tips, and enter to win Apple AirPods 4. No purchase necessary."
 
 export const metadata: Metadata = {
   ...seoMetadata(title, description, "/airpods"),
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
 
 const perks = [
   { label: "The newsletter", text: "Real door-to-door openings and tips from reps who sell for a living." },
-  { label: "The drawing", text: "Verify your mobile number and you're entered for a free pair of AirPods." },
+  { label: "The drawing", text: "Verify your mobile number and you're entered for a free pair of Apple AirPods 4." },
   { label: "The catch", text: "None. No purchase necessary, and one entry per person." },
 ]
 
@@ -24,12 +25,19 @@ export default function AirpodsPage() {
     <PageShell>
       <section className="mx-auto grid max-w-6xl items-start gap-x-16 gap-y-8 px-6 py-10 md:py-20 lg:grid-cols-[1.1fr_0.9fr]">
         <div className="grid gap-5 lg:col-start-1 lg:row-start-1">
-          <p className="eyebrow">Free AirPods drawing</p>
-          <h1 className="h-hero">Win free AirPods.</h1>
+          <p className="eyebrow">Free AirPods 4 drawing</p>
+          <h1 className="h-hero">Win free AirPods 4.</h1>
           <p className="max-w-xl text-lg leading-relaxed text-muted-foreground">
             Join the D2D Job newsletter, the best door-to-door jobs and rep tips, and get entered in the drawing. It takes
             two steps and about a minute.
           </p>
+          <Image
+            src="/images/airpods-4.jpg"
+            alt="A sealed white box of Apple AirPods 4, the prize in this drawing"
+            width={900}
+            height={870}
+            className="mt-2 w-full max-w-md justify-self-start rounded-3xl bg-[#0a0a0a] ring-1 ring-foreground/10"
+          />
         </div>
         <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
           <GiveawayFlow />
