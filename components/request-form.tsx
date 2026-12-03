@@ -38,7 +38,7 @@ export function RequestForm({ slug, type }: { slug: string; type: "invite" | "me
   }
 
   return (
-    <form id={type} onSubmit={onSubmit} noValidate className="rounded-3xl bg-card p-5 ring-1 ring-foreground/10">
+    <form id={type} onSubmit={onSubmit} noValidate className="rounded-3xl bg-card p-5 border border-border">
       <h2 className="text-2xl">{meeting ? "Request a meeting" : "Send an invite"}</h2>
       <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
         Profile {slug} stays anonymous. Submitting does not send this invite or meeting request and does not store it.

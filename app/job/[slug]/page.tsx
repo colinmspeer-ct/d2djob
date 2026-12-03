@@ -88,17 +88,15 @@ function JobDetail({ job }: { job: NonNullable<Awaited<ReturnType<typeof getPubl
   ];
 
   return (
-    <article className="mx-auto max-w-3xl px-4 py-10">
+    <article className="mx-auto max-w-3xl px-6 py-14">
       <JsonLd data={{ "@context": "https://schema.org", ...posting }} />
       <JsonLd data={breadcrumbJsonLd(crumbs)} />
       <JsonLd data={faqJsonLd(faqs)} />
       <Breadcrumbs items={crumbs} />
       <div className="mt-3 flex flex-wrap items-start justify-between gap-3">
-        <h1 className="text-4xl leading-[1.05]">{job.title}</h1>
+        <h1 className="h-hero text-[clamp(2.25rem,5vw,3.75rem)]">{job.title}</h1>
         {job.isSample ? (
-          <span className="rounded-full bg-[#f3e4c4] px-2 py-1 text-[0.68rem] font-medium tracking-wide text-[#6a4b12] uppercase">
-            Sample
-          </span>
+          <span className="badge-sample">Sample</span>
         ) : null}
       </div>
       <p className="mt-3 text-muted-foreground">
@@ -106,19 +104,19 @@ function JobDetail({ job }: { job: NonNullable<Awaited<ReturnType<typeof getPubl
         {job.state === "PA" || job.state === "NJ" ? ` · ${job.county}` : ""} · {job.hiringOrganization}
       </p>
       <dl className="mt-6 grid gap-3 sm:grid-cols-2">
-        <div className="rounded-2xl bg-card px-4 py-3 ring-1 ring-foreground/10">
+        <div className="rounded-2xl border border-border bg-card px-4 py-3">
           <dt className="text-xs tracking-wide text-muted-foreground uppercase">Employment</dt>
           <dd className="mt-1">{labelFor(EMPLOYMENT_TYPES, job.employmentType)}</dd>
         </div>
-        <div className="rounded-2xl bg-card px-4 py-3 ring-1 ring-foreground/10">
+        <div className="rounded-2xl border border-border bg-card px-4 py-3">
           <dt className="text-xs tracking-wide text-muted-foreground uppercase">Pay</dt>
           <dd className="mt-1">{payLine(job)}</dd>
         </div>
-        <div className="rounded-2xl bg-card px-4 py-3 ring-1 ring-foreground/10">
+        <div className="rounded-2xl border border-border bg-card px-4 py-3">
           <dt className="text-xs tracking-wide text-muted-foreground uppercase">Posted</dt>
           <dd className="mt-1">{formatDate(job.datePosted)}</dd>
         </div>
-        <div className="rounded-2xl bg-card px-4 py-3 ring-1 ring-foreground/10">
+        <div className="rounded-2xl border border-border bg-card px-4 py-3">
           <dt className="text-xs tracking-wide text-muted-foreground uppercase">Valid through</dt>
           <dd className="mt-1">{formatDate(job.validThrough)}</dd>
         </div>
@@ -126,19 +124,19 @@ function JobDetail({ job }: { job: NonNullable<Awaited<ReturnType<typeof getPubl
       <div className="mt-8 space-y-4 leading-relaxed whitespace-pre-wrap">{job.description}</div>
       <p className="mt-8 leading-relaxed">
         Local notes for this trade are on the{" "}
-        <Link href={cityPath} className="font-medium text-clay hover:underline">
+        <Link href={cityPath} className="prose-link">
           {job.city} city page
         </Link>
         . The work in general is on the{" "}
-        <Link href={`/jobs/${job.industrySlug}`} className="font-medium text-clay hover:underline">
+        <Link href={`/jobs/${job.industrySlug}`} className="prose-link">
           {job.industryName.toLowerCase()} sales jobs
         </Link>{" "}
         page and the{" "}
-        <Link href="/door-to-door-sales" className="font-medium text-clay hover:underline">
+        <Link href="/door-to-door-sales" className="prose-link">
           door-to-door sales jobs
         </Link>{" "}
         guide. Hiring managers start on the{" "}
-        <Link href="/employers" className="font-medium text-clay hover:underline">
+        <Link href="/employers" className="prose-link">
           employers page
         </Link>
         . This preview does not take public applications.

@@ -49,19 +49,19 @@ export default async function JobsPage() {
 
   return (
     <PageShell>
-      <article className="mx-auto max-w-6xl px-4 py-10">
+      <article className="mx-auto max-w-[1200px] px-6 py-14">
         <JsonLd data={breadcrumbJsonLd(crumbs)} />
         <JsonLd data={faqJsonLd(faqs)} />
         <JsonLd data={buildJobPostingGraph(jobs.map(toPosting))} />
         <LiveFilter />
         <Breadcrumbs items={crumbs} />
-        <p className="mt-4 text-sm font-medium tracking-wide text-clay">Jobs hub</p>
-        <h1 className="mt-2 max-w-3xl text-4xl leading-[1.02] sm:text-6xl">Door-to-Door Sales Jobs</h1>
-        <p className="mt-4 max-w-2xl text-lg leading-relaxed">
+        <p className="mt-4 eyebrow">Jobs hub</p>
+        <h1 className="h-hero mt-5 max-w-3xl text-[clamp(2.75rem,6vw,4.75rem)]">Door-to-Door Sales Jobs</h1>
+        <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground">
           These are door to door sales jobs and d2d sales jobs you can filter by trade and city. Fiber seats stay in
           official AT&T Fiber markets. Pest, roofing, windows, and exterior work can sit in South Jersey, the
           Philadelphia suburbs, Lancaster, Chicago, and Boston. The guide to the work itself is{" "}
-          <Link href="/door-to-door-sales" className="font-medium text-clay hover:underline">
+          <Link href="/door-to-door-sales" className="prose-link">
             door-to-door sales jobs
           </Link>
           .
@@ -74,7 +74,7 @@ export default async function JobsPage() {
           live requisition.
         </p>
         {jobs.length === 0 ? (
-          <p className="mt-8 rounded-3xl bg-card px-5 py-10 text-center ring-1 ring-foreground/10">
+          <p className="mt-8 rounded-3xl bg-card px-5 py-10 text-center border border-border">
             No published job matches that filter.
           </p>
         ) : (
@@ -87,7 +87,7 @@ export default async function JobsPage() {
                 data-location={job.locationSlug}
                 data-travel="1"
               >
-                <Link href={`/job/${job.slug}`} className="desk-card block rounded-3xl bg-card p-5 ring-1 ring-foreground/10">
+                <Link href={`/job/${job.slug}`} className="desk-card block rounded-3xl border border-border bg-card p-5">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
                       <h2 className="text-2xl leading-snug">{job.title}</h2>
@@ -96,9 +96,7 @@ export default async function JobsPage() {
                       </p>
                     </div>
                     {job.isSample ? (
-                      <span className="rounded-full bg-[#f3e4c4] px-2 py-1 text-[0.68rem] font-medium tracking-wide text-[#6a4b12] uppercase">
-                        Sample
-                      </span>
+                      <span className="badge-sample">Sample</span>
                     ) : null}
                   </div>
                   <p className="mt-3 text-sm leading-relaxed">{payLine(job)}</p>

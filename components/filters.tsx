@@ -30,7 +30,7 @@ export function ListingFilters({
   }
 
   const active = "bg-primary text-primary-foreground"
-  const idle = "bg-card text-foreground ring-1 ring-foreground/10 hover:bg-accent"
+  const idle = "bg-card text-foreground border border-border hover:bg-accent"
 
   return (
     <div className="grid gap-4">

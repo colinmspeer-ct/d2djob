@@ -32,14 +32,14 @@ export function CityArticle({
   jobs: PublicJob[]
 }) {
   return (
-    <article className="mx-auto grid max-w-3xl gap-8 px-4 py-10">
+    <article className="mx-auto grid max-w-3xl gap-8 px-6 py-14">
       <JsonLd data={breadcrumbJsonLd(crumbs)} />
       <JsonLd data={faqJsonLd(faqs)} />
       <Breadcrumbs items={crumbs} />
       <header className="grid gap-4">
-        <h1 className="text-4xl leading-[1.05] sm:text-5xl">{h1}</h1>
+        <h1 className="h-hero text-[clamp(2.5rem,5.5vw,4.25rem)]">{h1}</h1>
         {paragraphs.slice(0, 1).map((paragraph) => (
-          <p key={paragraph.slice(0, 40)} className="text-lg leading-relaxed">
+          <p key={paragraph.slice(0, 40)} className="text-lg leading-relaxed text-muted-foreground">
             {paragraph}
           </p>
         ))}
@@ -51,15 +51,15 @@ export function CityArticle({
       ))}
       <p className="leading-relaxed">
         The trade, without the city detail, is on the{" "}
-        <Link href={industryHref} className="font-medium text-clay hover:underline">
+        <Link href={industryHref} className="prose-link">
           {industryLabel}
         </Link>{" "}
         page. The full map of door knocking work is the{" "}
-        <Link href="/door-to-door-sales" className="font-medium text-clay hover:underline">
+        <Link href="/door-to-door-sales" className="prose-link">
           door-to-door sales jobs
         </Link>{" "}
         guide. Current postings are on the{" "}
-        <Link href="/jobs" className="font-medium text-clay hover:underline">
+        <Link href="/jobs" className="prose-link">
           jobs hub
         </Link>
         .
@@ -75,11 +75,11 @@ export function CityArticle({
           <ul className="grid gap-3">
             {jobs.map((job) => (
               <li key={job.slug}>
-                <Link href={`/job/${job.slug}`} className="block rounded-2xl bg-card p-4 ring-1 ring-foreground/10">
+                <Link href={`/job/${job.slug}`} className="block rounded-2xl border border-border bg-card p-4">
                   <span className="flex flex-wrap items-center gap-2">
                     <span className="font-medium">{job.title}</span>
                     {job.isSample ? (
-                      <span className="rounded-full bg-[#f3e4c4] px-2 py-0.5 text-[0.68rem] font-medium tracking-wide text-[#6a4b12] uppercase">
+                      <span className="badge-sample">
                         Sample
                       </span>
                     ) : null}
@@ -90,7 +90,7 @@ export function CityArticle({
             ))}
           </ul>
         )}
-        <Link href={`/?industry=${industrySlug}&location=${citySlug}`} className="text-sm font-medium text-clay">
+        <Link href={`/?industry=${industrySlug}&location=${citySlug}`} className="text-sm font-medium underline underline-offset-4">
           Reps on the desk tagged for this trade and city
         </Link>
       </section>
@@ -102,7 +102,7 @@ export function CityArticle({
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  className="inline-flex rounded-full bg-card px-3 py-1.5 text-sm ring-1 ring-foreground/10"
+                  className="inline-flex rounded-full bg-card px-3 py-1.5 text-sm border border-border"
                 >
                   {item.label}
                 </Link>

@@ -2,13 +2,14 @@ import Script from "next/script"
 
 export function CandidateMatchForm() {
   return (
-    <section id="get-matched" className="grid gap-4">
-      <h2 className="text-2xl">Get matched with a door-to-door sales job</h2>
-      <p className="leading-relaxed">
+    <section id="get-matched" className="scroll-mt-24 grid gap-4">
+      <p className="eyebrow">For reps</p>
+      <h2 className="h-section text-[clamp(2rem,4vw,3rem)]">Get matched with a door-to-door sales job</h2>
+      <p className="leading-relaxed text-muted-foreground">
         Tell the desk the trade you sell, the cities you can work, and how you want to be paid. The form below goes to
         the recruiting desk.
       </p>
-      <div className="overflow-hidden rounded-lg bg-card ring-1 ring-foreground/10" style={{ height: 842 }}>
+      <div className="overflow-hidden rounded-3xl border border-border bg-card" style={{ height: 842 }}>
         <iframe
           src="https://api.leadconnectorhq.com/widget/form/g8xXrImbYSa3VNFJnbff"
           style={{ width: "100%", height: "100%", border: "none", borderRadius: "8px" }}

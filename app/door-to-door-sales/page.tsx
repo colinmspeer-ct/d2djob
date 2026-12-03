@@ -27,12 +27,12 @@ const regionHubs = [
 export default function GuidePage() {
   return (
     <PageShell>
-      <article className="mx-auto grid max-w-3xl gap-8 px-4 py-10">
+      <article className="mx-auto grid max-w-3xl gap-8 px-6 py-14">
         <JsonLd data={breadcrumbJsonLd(crumbs)} />
         <JsonLd data={faqJsonLd(pillarFaqs)} />
         <Breadcrumbs items={crumbs} />
         <header className="grid gap-4">
-          <h1 className="text-4xl leading-[1.05] sm:text-5xl">Door-to-Door Sales Jobs</h1>
+          <h1 className="h-hero text-[clamp(2.5rem,5.5vw,4.25rem)]">Door-to-Door Sales Jobs</h1>
           <p className="text-lg leading-relaxed">
             Door to door sales jobs are route work. You knock, you have a short conversation, and you keep a number.
             D2D sales jobs show up under a lot of names: door knocking jobs, summer sales jobs, and the trade itself,
@@ -58,7 +58,7 @@ export default function GuidePage() {
           <ul className="grid gap-2 sm:grid-cols-2">
             {industries.map((industry) => (
               <li key={industry.slug}>
-                <Link href={`/jobs/${industry.slug}`} className="font-medium text-clay hover:underline">
+                <Link href={`/jobs/${industry.slug}`} className="prose-link">
                   {industry.name} sales jobs
                 </Link>
               </li>
@@ -66,7 +66,7 @@ export default function GuidePage() {
           </ul>
           <p className="leading-relaxed">
             Open listings, including sample records marked as samples, sit on the{" "}
-            <Link href="/jobs" className="font-medium text-clay hover:underline">
+            <Link href="/jobs" className="prose-link">
               door to door sales jobs hub
             </Link>
             .
@@ -84,7 +84,7 @@ export default function GuidePage() {
               <li key={location.slug}>
                 <Link
                   href={`/fiber-sales-jobs/${location.slug}`}
-                  className="inline-flex rounded-full bg-card px-3 py-1.5 text-sm ring-1 ring-foreground/10"
+                  className="inline-flex rounded-full bg-card px-3 py-1.5 text-sm border border-border"
                 >
                   Fiber sales jobs in {location.city}, {location.state}
                 </Link>
@@ -100,7 +100,7 @@ export default function GuidePage() {
           <ul className="grid gap-2">
             {regionHubs.map((hub) => (
               <li key={hub.href}>
-                <Link href={hub.href} className="font-medium text-clay hover:underline">
+                <Link href={hub.href} className="prose-link">
                   {hub.label}
                 </Link>
               </li>
@@ -111,7 +111,7 @@ export default function GuidePage() {
           <h2 className="text-2xl">If you hire</h2>
           <p className="leading-relaxed">
             Owners and sales managers use the{" "}
-            <Link href="/employers" className="font-medium text-clay hover:underline">
+            <Link href="/employers" className="prose-link">
               employers page
             </Link>{" "}
             and the talent desk. You see the work history and what the rep wants. You send an invite when you want an

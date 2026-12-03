@@ -48,20 +48,20 @@ export default async function Page(props: { params: Promise<{ industry: string }
 
   return (
     <PageShell>
-      <article className="mx-auto grid max-w-3xl gap-8 px-4 py-10">
+      <article className="mx-auto grid max-w-3xl gap-8 px-6 py-14">
         <JsonLd data={breadcrumbJsonLd(crumbs)} />
         <JsonLd data={faqJsonLd(article.faqs)} />
         <Breadcrumbs items={crumbs} />
         <header className="grid gap-4">
-          <h1 className="text-4xl leading-[1.05] sm:text-5xl">{article.h1}</h1>
+          <h1 className="h-hero text-[clamp(2.5rem,5.5vw,4.25rem)]">{article.h1}</h1>
           <p className="text-lg leading-relaxed">{article.lede}</p>
           <p className="leading-relaxed">
             The longer map of the work sits on the{" "}
-            <Link href="/door-to-door-sales" className="font-medium text-clay hover:underline">
+            <Link href="/door-to-door-sales" className="prose-link">
               door-to-door sales jobs
             </Link>{" "}
             page. Open listings are on the{" "}
-            <Link href="/jobs" className="font-medium text-clay hover:underline">
+            <Link href="/jobs" className="prose-link">
               jobs hub
             </Link>
             .
@@ -87,11 +87,11 @@ export default async function Page(props: { params: Promise<{ industry: string }
             <ul className="grid gap-3">
               {jobs.map((job) => (
                 <li key={job.slug}>
-                  <Link href={`/job/${job.slug}`} className="block rounded-2xl bg-card p-4 ring-1 ring-foreground/10">
+                  <Link href={`/job/${job.slug}`} className="block rounded-2xl bg-card p-4 border border-border">
                     <span className="flex flex-wrap items-center gap-2">
                       <span className="font-medium">{job.title}</span>
                       {job.isSample ? (
-                        <span className="rounded-full bg-[#f3e4c4] px-2 py-0.5 text-[0.68rem] font-medium tracking-wide text-[#6a4b12] uppercase">
+                        <span className="badge-sample">
                           Sample
                         </span>
                       ) : null}
@@ -115,7 +115,7 @@ export default async function Page(props: { params: Promise<{ industry: string }
                     <li key={location.slug}>
                       <Link
                         href={`/${industry.geoPrefix}/${location.slug}`}
-                        className="inline-flex rounded-full bg-card px-3 py-1.5 text-sm ring-1 ring-foreground/10"
+                        className="inline-flex rounded-full bg-card px-3 py-1.5 text-sm border border-border"
                       >
                         {article.h1.replace(/ Jobs$/, "")} in {location.city}, {location.state}
                       </Link>

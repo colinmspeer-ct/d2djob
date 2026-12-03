@@ -3,6 +3,7 @@ import { placeLabel } from "@/data/locations"
 import type { PublicCandidate } from "@/lib/queries"
 import { labelFor, SCHEDULES, WORK_STYLES } from "@/lib/labels"
 import { Avatar } from "@/components/avatar"
+import { SampleBadge } from "@/components/sample-badge"
 
 export function candidateTags(candidate: PublicCandidate) {
   const tags = [candidate.industries.map((industry) => industry.name).join(" · "), placeLabel(candidate)]
@@ -24,7 +25,7 @@ export function ProfileCard({ candidate }: { candidate: PublicCandidate }) {
   return (
     <Link
       href={`/candidates/${candidate.slug}`}
-      className="desk-card flex h-full flex-col rounded-3xl bg-card p-5 ring-1 ring-foreground/10"
+      className="desk-card flex h-full flex-col rounded-3xl border border-border bg-card p-5"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-3">
@@ -34,11 +35,7 @@ export function ProfileCard({ candidate }: { candidate: PublicCandidate }) {
             <p className="mt-1 text-sm text-muted-foreground">{placeLabel(candidate)}</p>
           </div>
         </div>
-        {candidate.isSample ? (
-          <span className="rounded-full bg-[#f3e4c4] px-2 py-1 text-[0.68rem] font-medium tracking-wide text-[#6a4b12] uppercase">
-            Sample
-          </span>
-        ) : null}
+        {candidate.isSample ? <SampleBadge /> : null}
       </div>
       <h2 className="mt-4 text-xl leading-snug">{candidate.headline}</h2>
       <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-muted-foreground">{candidate.summary}</p>
@@ -49,7 +46,7 @@ export function ProfileCard({ candidate }: { candidate: PublicCandidate }) {
           </li>
         ))}
       </ul>
-      <p className="mt-5 text-sm font-medium text-clay">Open profile</p>
+      <p className="mt-5 text-sm font-medium underline underline-offset-4">Open profile</p>
     </Link>
   )
 }

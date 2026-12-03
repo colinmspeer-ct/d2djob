@@ -37,13 +37,14 @@ const faqs: Faq[] = [
 export default function EmployersPage() {
   return (
     <PageShell>
-      <article className="mx-auto grid max-w-3xl gap-8 px-4 py-10">
+      <article className="mx-auto grid max-w-3xl gap-8 px-6 py-14">
         <JsonLd data={breadcrumbJsonLd(crumbs)} />
         <JsonLd data={faqJsonLd(faqs)} />
         <Breadcrumbs items={crumbs} />
         <header className="grid gap-4">
-          <h1 className="text-4xl leading-[1.05] sm:text-5xl">Hire Door-to-Door Sales Reps</h1>
-          <p className="text-lg leading-relaxed">
+          <p className="eyebrow">For companies</p>
+          <h1 className="h-hero text-[clamp(2.75rem,6vw,4.5rem)]">Hire Door-to-Door Sales Reps</h1>
+          <p className="text-lg leading-relaxed text-muted-foreground">
             You hire door-to-door sales reps who have already sat for an interview. The public page is a short account
             of the work and the offer they will take. The phone number stays with Alex until you send an invite or ask
             for a meeting.
@@ -58,7 +59,7 @@ export default function EmployersPage() {
           </p>
           <p className="leading-relaxed">
             Start on the{" "}
-            <Link href="/" className="font-medium text-clay hover:underline">
+            <Link href="/" className="prose-link">
               talent desk
             </Link>{" "}
             and filter by trade and city. Fiber reps are tied to official AT&T Fiber markets. Pest, roofing, windows,
@@ -81,25 +82,31 @@ export default function EmployersPage() {
           <h2 className="text-2xl">Listings versus people</h2>
           <p className="leading-relaxed">
             The{" "}
-            <Link href="/jobs" className="font-medium text-clay hover:underline">
+            <Link href="/jobs" className="prose-link">
               jobs hub
             </Link>{" "}
             is for posted roles. The talent desk is for people. A sample job and a sample profile are labeled. Do not
             treat them as a live req or a person you can call. The{" "}
-            <Link href="/door-to-door-sales" className="font-medium text-clay hover:underline">
+            <Link href="/door-to-door-sales" className="prose-link">
               door-to-door sales jobs
             </Link>{" "}
             guide explains the work from the rep’s side if you need the language they use.
           </p>
         </section>
-        <p>
+        <div className="flex flex-col gap-3 sm:flex-row">
           <Link
-            href="/"
-            className="inline-flex h-10 items-center rounded-lg bg-primary px-3.5 text-sm font-medium text-primary-foreground"
+            href="/#talent"
+            className="inline-flex items-center justify-center rounded-full bg-primary px-8 py-4 text-base font-medium text-primary-foreground"
           >
             Browse the talent desk
           </Link>
-        </p>
+          <Link
+            href="/#get-matched"
+            className="inline-flex items-center justify-center rounded-full border border-border-strong px-8 py-4 text-base font-medium"
+          >
+            Join the Network
+          </Link>
+        </div>
         <FaqList faqs={faqs} />
       </article>
     </PageShell>

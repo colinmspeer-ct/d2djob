@@ -55,7 +55,7 @@ export default function FieldAppLanding() {
       <JsonLd data={jsonLd} />
       <article className="mx-auto grid max-w-6xl gap-12 px-4 py-10">
         <header className="grid max-w-3xl gap-4">
-          <p className="text-sm font-medium tracking-wide text-clay">Field app</p>
+          <p className="eyebrow">Field app</p>
           <h1 className="text-4xl leading-[1.05] sm:text-6xl">Log the doors. Keep the day on your phone.</h1>
           <p className="text-lg leading-relaxed">
             The field app is for reps on a route. Log the knock, the lead, or the job while you are still at the door.
@@ -89,7 +89,7 @@ export default function FieldAppLanding() {
           <ul className="grid gap-2 sm:grid-cols-2">
             {industries.map((industry) => (
               <li key={industry.slug}>
-                <Link className="font-medium text-clay hover:underline" href={`/jobs/${industry.slug}`}>
+                <Link className="prose-link" href={`/jobs/${industry.slug}`}>
                   {industry.name}
                 </Link>
               </li>
@@ -148,7 +148,7 @@ export default function FieldAppLanding() {
             <li>Confirm. Chrome can also show its own install banner for this app.</li>
           </ol>
           <p>
-            <Link className="font-medium text-clay hover:underline" href="/app/field">
+            <Link className="prose-link" href="/app/field">
               Open the app
             </Link>
           </p>

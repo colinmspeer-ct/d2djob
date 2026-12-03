@@ -1,7 +1,7 @@
 import Image from "next/image"
 import { hashString } from "@/lib/hash"
 
-const palette = ["#234237", "#8c3e14", "#3d4a34", "#1a1714", "#6a4b12"]
+const palette = ["#0d0d0d", "#2a2a2a", "#4a4a4a", "#1a1a1a", "#3d3d3d"]
 
 export function Avatar({
   name,
@@ -20,7 +20,7 @@ export function Avatar({
         width={size}
         height={size}
         unoptimized
-        className="rounded-full object-cover"
+        className="photo-bw rounded-full object-cover"
         style={{ width: size, height: size }}
       />
     )
@@ -37,7 +37,7 @@ export function Avatar({
   return (
     <span
       aria-hidden
-      className="inline-flex shrink-0 items-center justify-center rounded-full font-medium text-[#f6f3ec]"
+      className="inline-flex shrink-0 items-center justify-center rounded-full font-medium text-primary-foreground"
       style={{ width: size, height: size, background, fontSize: Math.round(size * 0.32) }}
     >
       {initials}
