@@ -27,7 +27,7 @@ npm start
 
 - `/` is the talent desk. Filter by industry, city, and whether the rep will travel. Open a profile and send an invite or request a meeting.
 - Contact details never render on a public profile. Photos, when uploaded, are stored privately and only a blurred crop is published.
-- Profiles marked **Sample** are fictional demo records seeded so the grid is not empty.
+- Profiles marked **Example** are fictional records seeded so the grid is not empty.
 - `/jobs` is the jobs hub. Each published job is also at `/job/[slug]` with schema.org `JobPosting` JSON-LD (title, description, dates, employment type, hiring organization, location, and base salary or commission language).
 
 ## Locations
@@ -60,7 +60,7 @@ Finished copy is published for:
 - all 22 `/fiber-sales-jobs/[city]` pages, including Scranton and Wilkes-Barre
 - the 54 other-trade city pages that have finished copy (Cherry Hill, Voorhees, Mount Laurel, Doylestown, King of Prussia, West Chester, Lancaster, Chicago, and Boston, each for the six non-fiber trades)
 
-City URLs that still had scaffold copy are not generated, not linked, and not listed in the sitemap. The talent desk, jobs hub, sample profiles, and sample job posts ship with those pages so the links resolve. Sample records stay marked Sample.
+City URLs that still had scaffold copy are not generated, not linked, and not listed in the sitemap. The talent desk, jobs hub, example profiles, and example job posts ship with those pages so the links resolve. Example records stay marked Example.
 
 Reps use the HighLevel form on the homepage and each industry page. Employer invite and meeting forms stay on profile pages and do not send or save anything.
 

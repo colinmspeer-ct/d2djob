@@ -259,3 +259,25 @@ details > summary::-webkit-details-marker {
   background: var(--primary);
   color: var(--primary-foreground);
 }
+
+.hl-embed {
+  min-height: 42rem;
+  height: 52.625rem;
+  background: #fff;
+}
+
+html:not(.light) .hl-embed {
+  background: #0a0a0a;
+}
+
+html:not(.light) .hl-embed-frame {
+  filter: invert(1) hue-rotate(180deg);
+  background: #fff;
+}
+
+@media (max-width: 640px) {
+  .hl-embed {
+    min-height: 50rem;
+    height: 58rem;
+  }
+}

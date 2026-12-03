@@ -29,7 +29,7 @@ const statusTone: Record<StatusId, string> = {
   not_home: "bg-secondary text-foreground",
   not_interested: "bg-muted text-muted-foreground",
   callback: "bg-accent text-foreground",
-  lead: "bg-clay/15 text-clay",
+  lead: "bg-foreground text-background",
   sold: "bg-primary text-primary-foreground",
 }
 
@@ -98,7 +98,7 @@ export function AppHeader({ title, heading, aside }: { title: string; heading: "
   return (
     <header className="flex items-start justify-between gap-3">
       <div>
-        <p className="text-sm font-medium tracking-wide text-clay">D2D Field</p>
+        <p className="eyebrow">D2D Field</p>
         <Title className="font-heading text-3xl tracking-[-0.03em]">{title}</Title>
       </div>
       {aside}

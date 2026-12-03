@@ -9,9 +9,10 @@ export function CandidateMatchForm() {
         Tell the desk the trade you sell, the cities you can work, and how you want to be paid. The form below goes to
         the recruiting desk.
       </p>
-      <div className="overflow-hidden rounded-3xl border border-border bg-card" style={{ height: 842 }}>
+      <div className="hl-embed overflow-hidden rounded-3xl border border-border">
         <iframe
           src="https://api.leadconnectorhq.com/widget/form/g8xXrImbYSa3VNFJnbff"
+          className="hl-embed-frame"
           style={{ width: "100%", height: "100%", border: "none", borderRadius: "8px" }}
           id="inline-g8xXrImbYSa3VNFJnbff"
           data-layout="{'id':'INLINE'}"

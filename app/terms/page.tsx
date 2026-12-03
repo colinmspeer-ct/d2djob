@@ -57,7 +57,7 @@ export default function TermsPage() {
           <h3 className="text-xl">Help</h3>
           <p className="leading-relaxed">
             Reply HELP for help, or contact us at 717-366-6714 or{" "}
-            <a className="font-medium text-clay hover:underline" href="mailto:colin@colinmspeer.com">
+            <a className="prose-link" href="mailto:colin@colinmspeer.com">
               colin@colinmspeer.com
             </a>
             .
@@ -69,7 +69,7 @@ export default function TermsPage() {
           <h3 className="text-xl">Privacy</h3>
           <p className="leading-relaxed">
             See our{" "}
-            <a className="font-medium text-clay hover:underline" href="/privacy/">
+            <a className="prose-link" href="/privacy/">
               Privacy Policy
             </a>
             .
@@ -84,7 +84,7 @@ export default function TermsPage() {
             <br />
             717-366-6714
             <br />
-            <a className="font-medium text-clay hover:underline" href="mailto:colin@colinmspeer.com">
+            <a className="prose-link" href="mailto:colin@colinmspeer.com">
               colin@colinmspeer.com
             </a>
           </p>

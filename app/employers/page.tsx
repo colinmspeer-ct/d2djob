@@ -28,9 +28,9 @@ const faqs: Faq[] = [
       "An invite is a note that you want an introduction. A meeting request adds times. On this published site those forms do not send or save anything. The rep’s phone number and email stay off the public page.",
   },
   {
-    question: "Are the sample profiles people I can hire?",
+    question: "Are the example profiles people I can hire?",
     answer:
-      "No. Profiles marked Sample are fictional demo records so the desk is not empty. Hire from published profiles that are not marked sample.",
+      "No. Profiles marked Example are fictional records so the desk is not empty. Hire from published profiles that are not marked example.",
   },
 ];
 
@@ -85,7 +85,7 @@ export default function EmployersPage() {
             <Link href="/jobs" className="prose-link">
               jobs hub
             </Link>{" "}
-            is for posted roles. The talent desk is for people. A sample job and a sample profile are labeled. Do not
+            is for posted roles. The talent desk is for people. An example job and an example profile are labeled. Do not
             treat them as a live req or a person you can call. The{" "}
             <Link href="/door-to-door-sales" className="prose-link">
               door-to-door sales jobs

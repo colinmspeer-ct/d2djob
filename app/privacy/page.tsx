@@ -71,13 +71,13 @@ export default function PrivacyPage() {
             <br />
             717-366-6714
             <br />
-            <a className="font-medium text-clay hover:underline" href="mailto:colin@colinmspeer.com">
+            <a className="prose-link" href="mailto:colin@colinmspeer.com">
               colin@colinmspeer.com
             </a>
           </p>
           <p className="leading-relaxed">
             See also our{" "}
-            <a className="font-medium text-clay hover:underline" href="/terms/">
+            <a className="prose-link" href="/terms/">
               Terms of Service
             </a>
             .

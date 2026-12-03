@@ -64,7 +64,7 @@ async function Profile({
       <div>
         {candidate.isSample ? (
           <p className="mb-4 rounded-2xl border border-border bg-surface-muted px-4 py-3 text-sm text-muted-foreground">
-            Sample profile. This rep is fictional demo data, not someone you can hire.
+            Example profile. This rep is a fictional record, not someone you can hire.
           </p>
         ) : null}
         <div className="flex items-center gap-4">

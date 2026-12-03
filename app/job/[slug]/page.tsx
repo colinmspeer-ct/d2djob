@@ -72,13 +72,13 @@ function JobDetail({ job }: { job: NonNullable<Awaited<ReturnType<typeof getPubl
         ? "Is this door to door sales job a live opening?"
         : "Is this listing still the place to read the offer?",
       answer: job.isSample
-        ? "No. This record is marked Sample. It shows the shape of a listing. It is not a requisition you can accept."
+        ? "No. This record is marked Example. It shows the shape of a listing. It is not a requisition you can accept."
         : "Read the description and the valid-through date on this page. The desk unpublishes listings that are no longer open.",
     },
     {
       question: "How is the pay described?",
       answer: job.commissionNote
-        ? `The listing says: ${job.commissionNote} Any dollar figure on a sample record is demo data, not a quote.`
+        ? `The listing says: ${job.commissionNote} Any dollar figure on an example record is an illustration, not a quote.`
         : "Read the pay line on this page. Commission, base plus commission, and hourly plus commission are different plans.",
     },
     {
@@ -96,7 +96,7 @@ function JobDetail({ job }: { job: NonNullable<Awaited<ReturnType<typeof getPubl
       <div className="mt-3 flex flex-wrap items-start justify-between gap-3">
         <h1 className="h-hero text-[clamp(2.25rem,5vw,3.75rem)]">{job.title}</h1>
         {job.isSample ? (
-          <span className="badge-sample">Sample</span>
+          <span className="badge-sample">Example</span>
         ) : null}
       </div>
       <p className="mt-3 text-muted-foreground">
@@ -139,7 +139,7 @@ function JobDetail({ job }: { job: NonNullable<Awaited<ReturnType<typeof getPubl
         <Link href="/employers" className="prose-link">
           employers page
         </Link>
-        . This preview does not take public applications.
+        . This site does not take public applications on the listing. To be considered, join the network.
       </p>
       <FaqList faqs={faqs} />
     </article>

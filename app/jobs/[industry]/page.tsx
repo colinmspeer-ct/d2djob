@@ -92,7 +92,7 @@ export default async function Page(props: { params: Promise<{ industry: string }
                       <span className="font-medium">{job.title}</span>
                       {job.isSample ? (
                         <span className="badge-sample">
-                          Sample
+                          Example
                         </span>
                       ) : null}
                     </span>

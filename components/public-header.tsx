@@ -56,6 +56,7 @@ export function PublicHeader() {
               aria-label="Open menu"
               aria-expanded={open}
               onClick={() => setOpen(true)}
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full"
             >
               <Menu className="h-6 w-6" strokeWidth={1.5} />
             </button>
@@ -69,7 +70,12 @@ export function PublicHeader() {
             <BrandLogo />
             <div className="flex items-center gap-2">
               <ThemeToggle className="rounded-full p-2 text-muted-foreground transition-colors hover:bg-surface-muted hover:text-foreground" />
-              <button type="button" aria-label="Close menu" onClick={() => setOpen(false)}>
+              <button
+                type="button"
+                aria-label="Close menu"
+                onClick={() => setOpen(false)}
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full"
+              >
                 <X className="h-6 w-6" strokeWidth={1.5} />
               </button>
             </div>

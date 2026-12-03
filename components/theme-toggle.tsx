@@ -10,8 +10,20 @@ function currentTheme(): "dark" | "light" {
   return document.documentElement.classList.contains("light") ? "light" : "dark"
 }
 
+function syncThemeColor(theme: "dark" | "light") {
+  const color = theme === "light" ? "#fbfaf9" : "#0a0a0a"
+  let meta = document.querySelector('meta[name="theme-color"]')
+  if (!meta) {
+    meta = document.createElement("meta")
+    meta.setAttribute("name", "theme-color")
+    document.head.appendChild(meta)
+  }
+  meta.setAttribute("content", color)
+}
+
 function applyTheme(theme: "dark" | "light") {
   document.documentElement.classList.toggle("light", theme === "light")
+  syncThemeColor(theme)
   try {
     localStorage.setItem(STORAGE_KEY, theme)
   } catch {
@@ -23,7 +35,9 @@ export function ThemeToggle({ className }: { className?: string }) {
   const [theme, setTheme] = useState<"dark" | "light">("dark")
 
   useEffect(() => {
-    setTheme(currentTheme())
+    const theme = currentTheme()
+    setTheme(theme)
+    syncThemeColor(theme)
   }, [])
 
   function toggle() {

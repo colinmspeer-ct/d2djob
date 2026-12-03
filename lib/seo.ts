@@ -31,6 +31,13 @@ export function assertSeo(title: string, description: string) {
   }
 }
 
+export const ogImage = {
+  url: "/og.png",
+  width: 1200,
+  height: 630,
+  alt: "D2D Job — a Swyft Marketing desk for door-to-door sales",
+}
+
 export function seoMetadata(title: string, description: string, path: string): Metadata {
   assertSeo(title, description)
   return {
@@ -43,6 +50,13 @@ export function seoMetadata(title: string, description: string, path: string): M
       url: path,
       type: "article",
       siteName: "D2D Job",
+      images: [ogImage],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [ogImage.url],
     },
   }
 }

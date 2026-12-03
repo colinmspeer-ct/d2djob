@@ -45,7 +45,7 @@ export const industryArticles: Record<IndustrySlug, IndustryArticle> = {
         heading: "How fiber pay is structured",
         paragraphs: [
           "Fiber seats are often a base plus commission, or commission on installed accounts. Some offers say the commission is uncapped. That is a plan detail, not a promise of a paycheck. Get the written plan: when it pays, what voids it, and whether a clawback follows a cancelled install.",
-          "This page does not publish a dollar amount. If a sample listing lower on the site shows a figure, that record is marked Sample and is not a live offer.",
+          "This page does not publish a dollar amount. If an example listing lower on the site shows a figure, that record is marked Example and is not a live offer.",
         ],
       },
     ],
@@ -147,7 +147,7 @@ export const industryArticles: Record<IndustrySlug, IndustryArticle> = {
         heading: "How roofing pay is structured",
         paragraphs: [
           "Roofing is often commission-heavy. Some seats have a base. Many do not. Commission may sit on the signed job, the insurance approval, or the completed roof. Those are three different paydays. Ask about chargebacks if the job cancels after you have been paid.",
-          "This page does not quote a percentage or a dollar amount. If you see a figure on a sample listing, the listing is marked Sample.",
+          "This page does not quote a percentage or a dollar amount. If you see a figure on an example listing, the listing is marked Example.",
         ],
       },
     ],
