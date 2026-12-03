@@ -39,3 +39,29 @@ export function placeholdersOpen() {
     (v) => v === null,
   )
 }
+
+
+export const profileTrades = [
+  { id: "fiber", label: "Fiber" },
+  { id: "pest_control", label: "Pest control" },
+  { id: "roofing", label: "Roofing" },
+  { id: "solar", label: "Solar" },
+  { id: "water_filtration", label: "Water filtration" },
+  { id: "exterior", label: "Exterior (windows/siding/gutters)" },
+  { id: "other", label: "Other" },
+  { id: "not_d2d", label: "Not in D2D sales" },
+] as const
+
+export const profileRoles = [
+  { id: "setter", label: "Setter" },
+  { id: "closer", label: "Closer" },
+  { id: "both", label: "Both" },
+  { id: "other", label: "Other" },
+] as const
+
+export const profileTenures = [
+  { id: "lt1", label: "Less than 1 year" },
+  { id: "1-2", label: "1–2 years" },
+  { id: "3-5", label: "3–5 years" },
+  { id: "5plus", label: "5+ years" },
+] as const

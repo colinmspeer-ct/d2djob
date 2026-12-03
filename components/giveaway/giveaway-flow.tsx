@@ -2,10 +2,10 @@
 
 import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
-import { giveaway, smsDisclosure, smsMarketingConsent, smsVerifyConsent } from "@/lib/giveaway"
+import { giveaway, profileRoles, profileTenures, profileTrades, smsDisclosure, smsMarketingConsent, smsVerifyConsent } from "@/lib/giveaway"
 import { loadPixel, trackEvent } from "./pixel"
 
-type Step = "email" | "phone" | "code" | "done"
+type Step = "email" | "phone" | "code" | "profile" | "done"
 
 const inputClass =
   "h-14 w-full rounded-xl border border-border-strong bg-background px-4 text-lg outline-none transition-colors placeholder:text-subtle-foreground focus-visible:border-foreground focus-visible:ring-2 focus-visible:ring-foreground/30 disabled:opacity-60"
@@ -26,7 +26,13 @@ const errorCopy: Record<string, string> = {
   sms_not_configured: "Text verification isn't switched on yet. Check back soon.",
   daily_cap: "Text verification is busy right now. Try again tomorrow.",
   send_failed: "We couldn't send the text. Check the number and try again.",
+  trade_required: "Pick what you sell, or skip — you're already entered.",
+  trade_other_required: "Tell us what you sell, or choose another option.",
+  role_required: "Pick a role, or skip — you're already entered.",
+  unauthorized: "That step expired. You're already entered, so you can skip it.",
+  invalid_profile: "Check your answers and try again.",
 }
+
 
 function landingParams() {
   const params = new URLSearchParams(window.location.search)
@@ -63,7 +69,7 @@ function formatPhone(value: string) {
   return `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}`
 }
 
-const progress: Record<Step, number> = { email: 0, phone: 50, code: 75, done: 100 }
+const progress: Record<Step, number> = { email: 0, phone: 50, code: 75, profile: 100, done: 100 }
 
 export function GiveawayFlow() {
   const [step, setStep] = useState<Step>("email")
@@ -79,6 +85,11 @@ export function GiveawayFlow() {
   const [error, setError] = useState<string | null>(null)
   const [cooldown, setCooldown] = useState(0)
   const [copied, setCopied] = useState(false)
+  const [profileToken, setProfileToken] = useState<string | null>(null)
+  const [trade, setTrade] = useState("")
+  const [tradeOther, setTradeOther] = useState("")
+  const [role, setRole] = useState("")
+  const [tenure, setTenure] = useState("")
   const heading = useRef<HTMLHeadingElement>(null)
 
   useEffect(() => {
@@ -92,7 +103,9 @@ export function GiveawayFlow() {
   }, [cooldown])
 
   useEffect(() => {
-    if (step !== "email") heading.current?.focus()
+    if (step === "email") return
+    heading.current?.focus()
+    document.getElementById("enter")?.scrollIntoView({ block: "start", behavior: "instant" })
   }, [step])
 
   async function submitEmail(e: React.FormEvent) {
@@ -147,6 +160,40 @@ export function GiveawayFlow() {
     if (!ok) return setError(message(data))
     trackEvent("CompleteRegistration", { content_name: "airpods-giveaway" })
     setRefCode(typeof data.ref_code === "string" ? data.ref_code : refCode)
+    if (typeof data.profile_token === "string" && data.profile_token) {
+      setProfileToken(data.profile_token)
+      setStep("profile")
+    } else {
+      setStep("done")
+    }
+  }
+
+  async function saveProfile(e: React.FormEvent) {
+    e.preventDefault()
+    setError(null)
+    if (!trade) return setError(errorCopy.trade_required)
+    if (trade === "other" && !tradeOther.trim()) return setError(errorCopy.trade_other_required)
+    if (trade !== "not_d2d" && !role) return setError(errorCopy.role_required)
+    setBusy(true)
+    const { ok, data } = await call("save-profile", {
+      lead_id: leadId,
+      profile_token: profileToken,
+      trade,
+      trade_other: trade === "other" ? tradeOther : null,
+      role: trade === "not_d2d" ? null : role,
+      tenure: trade === "not_d2d" ? null : tenure || null,
+      website,
+    })
+    setBusy(false)
+    if (!ok) return setError(message(data))
+    trackEvent("ProfileComplete", { content_name: "airpods-giveaway", trade })
+    setProfileToken(null)
+    setStep("done")
+  }
+
+  function skipProfile() {
+    setError(null)
+    setProfileToken(null)
     setStep("done")
   }
 
@@ -164,11 +211,11 @@ export function GiveawayFlow() {
   }
 
   return (
-    <div className="rounded-2xl bg-card p-4 ring-1 ring-foreground/10 sm:rounded-3xl sm:p-8" id="enter">
+    <div className="scroll-mt-[5rem] rounded-2xl bg-card p-4 ring-1 ring-foreground/10 sm:rounded-3xl sm:p-8" id="enter">
       {step !== "email" ? (
         <div className="mb-4 sm:mb-6" role="group" aria-label="Entry progress">
           <div className="mb-2 flex items-center justify-between text-sm text-muted-foreground">
-            <span>{step === "done" ? "You're in" : "You're almost done"}</span>
+            <span>{step === "done" || step === "profile" ? "You're in" : "You're almost done"}</span>
             <span className="num">{progress[step]}%</span>
           </div>
           <div
@@ -359,6 +406,77 @@ export function GiveawayFlow() {
         </form>
       ) : null}
 
+      {step === "profile" ? (
+        <form onSubmit={saveProfile} className="grid gap-3 sm:gap-5" noValidate>
+          <div>
+            <h2 ref={heading} tabIndex={-1} className="text-xl font-medium tracking-tight outline-none sm:text-2xl">
+              You&apos;re in! One more quick thing (optional)
+            </h2>
+            <p className="mt-1 text-sm leading-snug text-muted-foreground sm:mt-2 sm:text-base sm:leading-relaxed">
+              You&apos;re already entered in the AirPods 4 drawing. This is optional and does not affect your entry.
+            </p>
+          </div>
+
+          <fieldset className="grid gap-2">
+            <legend className="text-sm font-medium">What do you sell?</legend>
+            <div className="grid grid-cols-2 gap-2">
+              {profileTrades.map((opt) => (
+                <Choice
+                  key={opt.id}
+                  name="gw-trade"
+                  checked={trade === opt.id}
+                  onChange={() => setTrade(opt.id)}
+                  label={opt.label}
+                  wide={opt.id === "exterior" || opt.id === "not_d2d" || opt.id === "water_filtration"}
+                />
+              ))}
+            </div>
+            {trade === "other" ? (
+              <input
+                id="gw-trade-other"
+                type="text"
+                maxLength={80}
+                autoComplete="off"
+                placeholder="What do you sell?"
+                value={tradeOther}
+                onChange={(e) => setTradeOther(e.target.value)}
+                className={inputClass}
+              />
+            ) : null}
+          </fieldset>
+
+          {trade && trade !== "not_d2d" ? (
+            <fieldset className="grid gap-2">
+              <legend className="text-sm font-medium">What&apos;s your role?</legend>
+              <div className="grid grid-cols-2 gap-2">
+                {profileRoles.map((opt) => (
+                  <Choice key={opt.id} name="gw-role" checked={role === opt.id} onChange={() => setRole(opt.id)} label={opt.label} />
+                ))}
+              </div>
+            </fieldset>
+          ) : null}
+
+          {trade && trade !== "not_d2d" ? (
+            <fieldset className="grid gap-2">
+              <legend className="text-sm font-medium">How long have you been in D2D? (optional)</legend>
+              <div className="grid grid-cols-2 gap-2">
+                {profileTenures.map((opt) => (
+                  <Choice key={opt.id} name="gw-tenure" checked={tenure === opt.id} onChange={() => setTenure(opt.id)} label={opt.label} />
+                ))}
+              </div>
+            </fieldset>
+          ) : null}
+
+          <HoneyPot value={website} onChange={setWebsite} />
+          <button type="submit" className={buttonClass} disabled={busy}>
+            {busy ? "Saving…" : "Save"}
+          </button>
+          <button type="button" className="text-center text-sm text-muted-foreground underline-offset-2 hover:text-foreground hover:underline" onClick={skipProfile}>
+            Skip
+          </button>
+        </form>
+      ) : null}
+
       {step === "done" ? (
         <div className="grid gap-5">
           <div>
@@ -402,6 +520,31 @@ export function GiveawayFlow() {
         {error}
       </p>
     </div>
+  )
+}
+
+function Choice({
+  name,
+  checked,
+  onChange,
+  label,
+  wide,
+}: {
+  name: string
+  checked: boolean
+  onChange: () => void
+  label: string
+  wide?: boolean
+}) {
+  return (
+    <label
+      className={`flex min-h-12 cursor-pointer items-center justify-center rounded-xl border px-3 py-3 text-center text-sm font-medium leading-snug transition-colors ${
+        wide ? "col-span-2" : ""
+      } ${checked ? "border-foreground bg-foreground text-background" : "border-border-strong bg-background hover:bg-surface-muted"}`}
+    >
+      <input type="radio" name={name} checked={checked} onChange={onChange} className="sr-only" />
+      {label}
+    </label>
   )
 }
 

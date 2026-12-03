@@ -219,3 +219,41 @@ export function smsProvider(): "quo" | "twilio_verify" | "none" {
   if (!pref && twilioConfigured()) return "twilio_verify"
   return "none"
 }
+
+// --------------------------------------------------------- Profile token
+// Issued only after a successful phone verify. The plaintext token is returned
+// once to the page; only the hash is stored. save-profile requires this token.
+
+export function newProfileToken(): string {
+  return [...crypto.getRandomValues(new Uint8Array(32))].map((b) => b.toString(16).padStart(2, "0")).join("")
+}
+
+export async function profileTokenHash(leadId: string, token: string): Promise<string> {
+  return await sha256(`${pepper()}|profile|${leadId}|${token}`)
+}
+
+export const PROFILE_TOKEN_TTL_MS = 24 * 60 * 60 * 1000
+
+export const PROFILE_TRADES = [
+  "fiber",
+  "pest_control",
+  "roofing",
+  "solar",
+  "water_filtration",
+  "exterior",
+  "other",
+  "not_d2d",
+] as const
+export const PROFILE_ROLES = ["setter", "closer", "both", "other"] as const
+export const PROFILE_TENURES = ["lt1", "1-2", "3-5", "5plus"] as const
+
+export type ProfileTrade = (typeof PROFILE_TRADES)[number]
+export type ProfileRole = (typeof PROFILE_ROLES)[number]
+export type ProfileTenure = (typeof PROFILE_TENURES)[number]
+
+export function profileTags(profile: { trade: string; role?: string | null; tenure?: string | null }): string[] {
+  const tags = ["d2djob-profile", `d2djob-trade-${profile.trade.replace(/_/g, "-")}`]
+  if (profile.role) tags.push(`d2djob-role-${profile.role}`)
+  if (profile.tenure) tags.push(`d2djob-tenure-${profile.tenure}`)
+  return tags
+}

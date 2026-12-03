@@ -1,4 +1,4 @@
-import { admin, allow, begin, codeHash, hlConfigured, hlSync, ipHash, json, str, twilioCheck } from "../_shared/lib.ts"
+import { admin, allow, begin, codeHash, hlConfigured, hlSync, ipHash, json, newProfileToken, PROFILE_TOKEN_TTL_MS, profileTokenHash, str, twilioCheck } from "../_shared/lib.ts"
 
 const MAX_ATTEMPTS = 5
 
@@ -33,7 +33,13 @@ Deno.serve(async (req) => {
   if (!ok) return json(req, { error: "wrong_code", attempts_left: MAX_ATTEMPTS - otp.attempts - 1 }, 400)
 
   const now = new Date().toISOString()
-  const { error } = await admin.from("giveaway_leads").update({ status: "entered", phone_verified_at: now }).eq("id", lead.id)
+  const profileToken = newProfileToken()
+  const { error } = await admin.from("giveaway_leads").update({
+    status: "entered",
+    phone_verified_at: now,
+    profile_token_hash: await profileTokenHash(lead.id, profileToken),
+    profile_token_expires_at: new Date(Date.now() + PROFILE_TOKEN_TTL_MS).toISOString(),
+  }).eq("id", lead.id)
   if (error) {
     // Unique index: this phone was verified by another lead in the meantime.
     return json(req, { error: "phone_already_entered" }, 409)
@@ -49,5 +55,5 @@ Deno.serve(async (req) => {
     else await work
   }
 
-  return json(req, { status: "entered", ref_code: lead.ref_code })
+  return json(req, { status: "entered", ref_code: lead.ref_code, profile_token: profileToken })
 })
