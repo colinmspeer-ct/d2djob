@@ -73,6 +73,7 @@ strip_export_blockers
 
 export STATIC_EXPORT=1
 export NEXT_PUBLIC_SITE_URL="${NEXT_PUBLIC_SITE_URL:-https://d2djob.com}"
+export NEXT_PUBLIC_META_PIXEL_ID="${NEXT_PUBLIC_META_PIXEL_ID:-2702242610196050}"
 export DATABASE_URL="${DATABASE_URL:-file:./dev.db}"
 
 npx next build

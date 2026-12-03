@@ -1,0 +1,221 @@
+// Shared helpers for the D2D Job AirPods giveaway Edge Functions.
+// Secrets are read from Edge Function secrets only. Nothing sensitive lives in this file.
+import { createClient } from "npm:@supabase/supabase-js@2"
+
+export const RULES_VERSION = "2026-12-draft-1"
+
+export const admin = createClient(
+  Deno.env.get("SUPABASE_URL")!,
+  Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+  { auth: { persistSession: false } },
+)
+
+const DEFAULT_ORIGINS = [
+  "https://d2djob.com",
+  "https://www.d2djob.com",
+]
+const ORIGIN_PATTERNS = [
+  /^https:\/\/d2djob-giveaway-preview[a-z0-9-]*\.[a-z0-9-]+\.workers\.dev$/,
+  /^https:\/\/[a-z0-9-]+-d2djob-giveaway-preview\.[a-z0-9-]+\.workers\.dev$/,
+  /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/,
+]
+
+export function allowedOrigin(req: Request): string | null {
+  const origin = req.headers.get("origin")
+  if (!origin) return null
+  const extra = (Deno.env.get("ALLOWED_ORIGINS") ?? "").split(",").map((s) => s.trim()).filter(Boolean)
+  if ([...DEFAULT_ORIGINS, ...extra].includes(origin)) return origin
+  if (ORIGIN_PATTERNS.some((re) => re.test(origin))) return origin
+  return null
+}
+
+export function corsHeaders(req: Request): Record<string, string> {
+  const origin = allowedOrigin(req)
+  return {
+    "access-control-allow-origin": origin ?? "https://d2djob.com",
+    "access-control-allow-headers": "content-type, apikey, authorization",
+    "access-control-allow-methods": "POST, OPTIONS",
+    "access-control-max-age": "86400",
+    vary: "origin",
+  }
+}
+
+export function json(req: Request, body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders(req), "content-type": "application/json", "cache-control": "no-store" },
+  })
+}
+
+/** Common preflight, method, origin and body parsing. Returns a Response to send, or the parsed body. */
+export async function begin(req: Request): Promise<Response | Record<string, unknown>> {
+  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders(req) })
+  if (req.method !== "POST") return json(req, { error: "method_not_allowed" }, 405)
+  if (req.headers.get("origin") && !allowedOrigin(req)) return json(req, { error: "origin_not_allowed" }, 403)
+  try {
+    const body = await req.json()
+    if (!body || typeof body !== "object") return json(req, { error: "bad_request" }, 400)
+    return body as Record<string, unknown>
+  } catch {
+    return json(req, { error: "bad_request" }, 400)
+  }
+}
+
+export async function sha256(text: string): Promise<string> {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text))
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("")
+}
+
+function pepper(): string {
+  return Deno.env.get("GIVEAWAY_PEPPER") ?? Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!.slice(-24)
+}
+
+export async function ipHash(req: Request): Promise<string> {
+  const ip = req.headers.get("cf-connecting-ip") ?? req.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown"
+  return (await sha256(`${pepper()}|ip|${ip}`)).slice(0, 32)
+}
+
+export async function codeHash(leadId: string, code: string): Promise<string> {
+  return await sha256(`${pepper()}|otp|${leadId}|${code}`)
+}
+
+/** Returns true when the caller is under the limit and records the hit. */
+export async function allow(action: string, ip: string, max: number, windowMinutes: number): Promise<boolean> {
+  const since = new Date(Date.now() - windowMinutes * 60_000).toISOString()
+  const { count } = await admin
+    .from("giveaway_hits")
+    .select("id", { count: "exact", head: true })
+    .eq("action", action)
+    .eq("ip_hash", ip)
+    .gte("created_at", since)
+  if ((count ?? 0) >= max) return false
+  await admin.from("giveaway_hits").insert({ action, ip_hash: ip })
+  return true
+}
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
+export function cleanEmail(value: unknown): string | null {
+  if (typeof value !== "string") return null
+  const email = value.trim()
+  if (email.length > 254 || !EMAIL_RE.test(email)) return null
+  return email
+}
+
+export type Phone = { e164: string; isTest: boolean }
+/** US numbers only. 555-01xx numbers are the reserved fictional range and are used for tests. */
+export function cleanPhone(value: unknown): Phone | null {
+  if (typeof value !== "string") return null
+  let digits = value.replace(/\D/g, "")
+  if (digits.length === 11 && digits.startsWith("1")) digits = digits.slice(1)
+  if (digits.length !== 10) return null
+  if (!/^[2-9]\d\d[2-9]\d{6}$/.test(digits)) return null
+  const isTest = digits.slice(3, 6) === "555" && /^01\d\d$/.test(digits.slice(6))
+  return { e164: `+1${digits}`, isTest }
+}
+
+export function str(value: unknown, max = 300): string | null {
+  return typeof value === "string" && value.trim() ? value.trim().slice(0, max) : null
+}
+
+export function cleanUtm(value: unknown): Record<string, string> {
+  const out: Record<string, string> = {}
+  if (value && typeof value === "object") {
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+      if (/^(utm_[a-z_]+|fbclid|ad_id|adset_id|campaign_id|placement)$/.test(k) && typeof v === "string") {
+        out[k] = v.slice(0, 200)
+      }
+    }
+  }
+  return out
+}
+
+// ---------------------------------------------------------------- HighLevel
+
+const HL_BASE = "https://services.leadconnectorhq.com"
+export const hlConfigured = () => Boolean(Deno.env.get("HL_TOKEN") && Deno.env.get("HL_LOCATION_ID"))
+
+async function hl(path: string, body: unknown, version = "2021-07-28") {
+  const res = await fetch(`${HL_BASE}${path}`, {
+    method: "POST",
+    headers: {
+      authorization: `Bearer ${Deno.env.get("HL_TOKEN")}`,
+      version,
+      "content-type": "application/json",
+      accept: "application/json",
+    },
+    body: JSON.stringify(body),
+  })
+  const text = await res.text()
+  let data: Record<string, unknown> = {}
+  try { data = JSON.parse(text) } catch { /* not json */ }
+  if (!res.ok) throw new Error(`highlevel ${path} ${res.status}`)
+  return data
+}
+
+/** Create or update the contact, then add tags (upsert would overwrite existing tags). */
+export async function hlSync(opts: { email: string; phone?: string | null; tags: string[]; source: string }): Promise<string | null> {
+  if (!hlConfigured()) return null
+  const body: Record<string, unknown> = {
+    locationId: Deno.env.get("HL_LOCATION_ID"),
+    email: opts.email,
+    source: opts.source,
+    country: "US",
+  }
+  if (opts.phone) body.phone = opts.phone
+  const res = await hl("/contacts/upsert", body)
+  const contact = res.contact as { id?: string } | undefined
+  const id = contact?.id ?? null
+  if (id && opts.tags.length) await hl(`/contacts/${id}/tags`, { tags: opts.tags })
+  return id
+}
+
+// ---------------------------------------------------------------------- Quo
+// Texts go out through the Quo (OpenPhone) public API from the Swyft Solutions number.
+
+export const quoConfigured = () => Boolean(Deno.env.get("QUO_API_KEY"))
+const QUO_DEFAULT_FROM = "+12676519760" // Colin chose this Quo line. Override with the QUO_FROM secret.
+
+export async function quoSend(to: string, content: string) {
+  const res = await fetch("https://api.quo.com/v1/messages", {
+    method: "POST",
+    headers: { authorization: Deno.env.get("QUO_API_KEY")!, "content-type": "application/json" },
+    body: JSON.stringify({ content, from: Deno.env.get("QUO_FROM") ?? QUO_DEFAULT_FROM, to: [to] }),
+  })
+  if (!res.ok) throw new Error(`quo send ${res.status}`)
+}
+
+// ------------------------------------------------------------ Twilio Verify
+
+export const twilioConfigured = () =>
+  Boolean(Deno.env.get("TWILIO_ACCOUNT_SID") && Deno.env.get("TWILIO_AUTH_TOKEN") && Deno.env.get("TWILIO_VERIFY_SID"))
+
+async function twilio(path: string, form: Record<string, string>) {
+  const sid = Deno.env.get("TWILIO_ACCOUNT_SID")!
+  const res = await fetch(`https://verify.twilio.com/v2/Services/${Deno.env.get("TWILIO_VERIFY_SID")}/${path}`, {
+    method: "POST",
+    headers: {
+      authorization: `Basic ${btoa(`${sid}:${Deno.env.get("TWILIO_AUTH_TOKEN")}`)}`,
+      "content-type": "application/x-www-form-urlencoded",
+    },
+    body: new URLSearchParams(form),
+  })
+  const data = await res.json().catch(() => ({}))
+  return { ok: res.ok, data: data as Record<string, unknown> }
+}
+export async function twilioStart(phone: string) {
+  const r = await twilio("Verifications", { To: phone, Channel: "sms" })
+  if (!r.ok) throw new Error("twilio verify start failed")
+}
+export async function twilioCheck(phone: string, code: string): Promise<boolean> {
+  const r = await twilio("VerificationCheck", { To: phone, Code: code })
+  return r.ok && r.data.status === "approved"
+}
+
+/** Which real SMS provider is configured. Quo is the default. HighLevel is only used for contacts and tags. */
+export function smsProvider(): "quo" | "twilio_verify" | "none" {
+  const pref = Deno.env.get("SMS_PROVIDER")
+  if (pref === "twilio_verify" && twilioConfigured()) return "twilio_verify"
+  if ((!pref || pref === "quo") && quoConfigured()) return "quo"
+  if (!pref && twilioConfigured()) return "twilio_verify"
+  return "none"
+}
