@@ -1,12 +1,12 @@
 import {
-  admin, allow, begin, cleanPhone, codeHash, hlConfigured, hlSync, ipHash, json, quoSend, RULES_VERSION, smsProvider, str, twilioStart,
+  admin, allow, begin, cleanPhone, codeHash, hasProfileFields, hlConfigured, hlSync, ipHash, json, parseProfile, profileTags, quoSend, RULES_VERSION, smsProvider, str, twilioStart,
 } from "../_shared/lib.ts"
 
 const CONSENT_TEXT_VERSION = "sms-consent-2026-12-draft-1"
 const TEST_CODE = "000000"
 const MAX_SENDS_PER_DAY = Number(Deno.env.get("MAX_SENDS_PER_DAY") ?? "300")
 
-// Step 2a: save the phone, text a 6-digit code.
+// Step 2: save the phone and required experience answers, then text a 6-digit code.
 Deno.serve(async (req) => {
   const body = await begin(req)
   if (body instanceof Response) return body
@@ -44,8 +44,14 @@ Deno.serve(async (req) => {
   if (provider === "none") return json(req, { error: "sms_not_configured" }, 503)
   if (provider !== "test" && (perDay.count ?? 0) >= MAX_SENDS_PER_DAY) return json(req, { error: "daily_cap" }, 503)
 
+  // The new form always sends a profile. Missing fields are still accepted so the
+  // previous phone-only page keeps working until the frontend deploy finishes.
+  const parsed = hasProfileFields(body) ? parseProfile(body) : null
+  if (parsed && !parsed.ok) return json(req, { error: parsed.error }, 400)
+  const profile = parsed && parsed.ok ? parsed.profile : null
+
   const consentText = str(body.consent_text, 1200)
-  await admin.from("giveaway_leads").update({
+  const leadUpdate: Record<string, unknown> = {
     phone_e164: phone.e164,
     status: "phone_pending",
     is_test: phone.isTest,
@@ -53,7 +59,12 @@ Deno.serve(async (req) => {
     sms_consent_at: new Date().toISOString(),
     sms_consent_text: `${CONSENT_TEXT_VERSION}: ${consentText ?? ""}`.slice(0, 1300),
     rules_version: RULES_VERSION,
-  }).eq("id", lead.id)
+  }
+  if (profile) {
+    leadUpdate.profile = profile
+    leadUpdate.profile_saved_at = new Date().toISOString()
+  }
+  await admin.from("giveaway_leads").update(leadUpdate).eq("id", lead.id)
 
   let hash: string | null = null
   try {
@@ -71,7 +82,7 @@ Deno.serve(async (req) => {
     }
     // Contacts go to HighLevel for follow-up. A HighLevel problem never blocks the code.
     if (hlConfigured() && !phone.isTest) {
-      const work = hlSync({ email: lead.email, phone: phone.e164, tags: ["d2djob-newsletter"], source: "d2djob.com/airpods" })
+      const work = hlSync({ email: lead.email, phone: phone.e164, tags: ["d2djob-newsletter", ...(profile ? profileTags(profile) : [])], source: "d2djob.com/airpods" })
         .then((id) => admin.from("giveaway_leads").update({ hl_contact_id: id, hl_synced_at: new Date().toISOString(), hl_error: null }).eq("id", lead.id))
         .catch((e) => admin.from("giveaway_leads").update({ hl_error: String(e.message).slice(0, 200) }).eq("id", lead.id))
       // @ts-ignore EdgeRuntime is provided by Supabase

@@ -1,14 +1,9 @@
 import {
-  admin, allow, begin, hlConfigured, hlSync, ipHash, json, PROFILE_ROLES, PROFILE_TENURES,
-  PROFILE_TRADES, profileTags, profileTokenHash, str,
+  admin, allow, begin, hlConfigured, hlSync, ipHash, json, parseProfile, profileTags, profileTokenHash, str,
 } from "../_shared/lib.ts"
 
-const TRADE = new Set<string>(PROFILE_TRADES)
-const ROLE = new Set<string>(PROFILE_ROLES)
-const TENURE = new Set<string>(PROFILE_TENURES)
-
-// Optional step after the phone is verified. Entry is already counted.
-// Auth is the one-time profile token issued by verify-code, not a public lead id.
+// Optional write path for already-entered leads. The live form saves the profile
+// with send-code instead. Auth is the one-time profile token, not a public lead id.
 Deno.serve(async (req) => {
   const body = await begin(req)
   if (body instanceof Response) return body
@@ -22,15 +17,9 @@ Deno.serve(async (req) => {
   const ip = await ipHash(req)
   if (!(await allow("save-profile-ip", ip, 20, 60))) return json(req, { error: "rate_limited" }, 429)
 
-  const trade = str(body.trade, 40)
-  const tradeOther = str(body.trade_other, 80)
-  const role = str(body.role, 20)
-  const tenure = str(body.tenure, 20)
-  if (!trade || !TRADE.has(trade)) return json(req, { error: "trade_required" }, 400)
-  if (trade === "other" && !tradeOther) return json(req, { error: "trade_other_required" }, 400)
-  if (trade !== "not_d2d" && (!role || !ROLE.has(role))) return json(req, { error: "role_required" }, 400)
-  if (role && !ROLE.has(role)) return json(req, { error: "invalid_profile" }, 400)
-  if (tenure && !TENURE.has(tenure)) return json(req, { error: "invalid_profile" }, 400)
+  const parsed = parseProfile(body)
+  if (!parsed.ok) return json(req, { error: parsed.error }, 400)
+  const profile = parsed.profile
 
   const { data: lead } = await admin
     .from("giveaway_leads")
@@ -43,13 +32,6 @@ Deno.serve(async (req) => {
     return json(req, { error: "unauthorized" }, 401)
   }
   if ((await profileTokenHash(lead.id, token)) !== lead.profile_token_hash) return json(req, { error: "unauthorized" }, 401)
-
-  const profile = {
-    trade,
-    trade_other: trade === "other" ? tradeOther : null,
-    role: trade === "not_d2d" ? null : role,
-    tenure: trade === "not_d2d" ? null : (tenure ?? null),
-  }
 
   const { error } = await admin.from("giveaway_leads").update({
     profile,

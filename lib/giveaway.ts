@@ -49,7 +49,7 @@ export const profileTrades = [
   { id: "water_filtration", label: "Water filtration" },
   { id: "exterior", label: "Exterior (windows/siding/gutters)" },
   { id: "other", label: "Other" },
-  { id: "not_d2d", label: "Not in D2D sales" },
+  { id: "not_d2d", label: "Not in door-to-door / just exploring" },
 ] as const
 
 export const profileRoles = [
