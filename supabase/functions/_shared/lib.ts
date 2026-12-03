@@ -221,8 +221,8 @@ export function smsProvider(): "quo" | "twilio_verify" | "none" {
 }
 
 // --------------------------------------------------------- Profile token
-// Kept for save-profile on already-entered leads. The live form now saves the
-// profile with send-code, so a token is not issued for the main entry flow.
+// Issued after a successful phone verify. The plaintext token is returned
+// once to the page; only the hash is stored. save-profile requires this token.
 
 export function newProfileToken(): string {
   return [...crypto.getRandomValues(new Uint8Array(32))].map((b) => b.toString(16).padStart(2, "0")).join("")

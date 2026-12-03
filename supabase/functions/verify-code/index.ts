@@ -1,8 +1,9 @@
-import { admin, allow, begin, codeHash, hlConfigured, hlSync, ipHash, json, profileTags, str, twilioCheck } from "../_shared/lib.ts"
+import { admin, allow, begin, codeHash, hlConfigured, hlSync, ipHash, json, newProfileToken, PROFILE_TOKEN_TTL_MS, profileTags, profileTokenHash, str, twilioCheck } from "../_shared/lib.ts"
 
 const MAX_ATTEMPTS = 5
 
 // Step 3: check the code. Only a verified phone is entered in the drawing.
+// A one-time profile_token is issued so the required experience step can call save-profile.
 Deno.serve(async (req) => {
   const body = await begin(req)
   if (body instanceof Response) return body
@@ -15,9 +16,17 @@ Deno.serve(async (req) => {
   const ip = await ipHash(req)
   if (!(await allow("verify-code", ip, 40, 60))) return json(req, { error: "rate_limited" }, 429)
 
-  const { data: lead } = await admin.from("giveaway_leads").select("id,email,phone_e164,status,ref_code,is_test,sms_marketing_opt_in,profile").eq("id", leadId).maybeSingle()
+  const { data: lead } = await admin.from("giveaway_leads").select("id,email,phone_e164,status,ref_code,is_test,sms_marketing_opt_in,profile,profile_saved_at").eq("id", leadId).maybeSingle()
   if (!lead || !lead.phone_e164) return json(req, { error: "invalid_lead" }, 404)
-  if (lead.status === "entered") return json(req, { status: "entered", ref_code: lead.ref_code })
+  if (lead.status === "entered") {
+    if (lead.profile_saved_at) return json(req, { status: "entered", ref_code: lead.ref_code })
+    const profileToken = newProfileToken()
+    await admin.from("giveaway_leads").update({
+      profile_token_hash: await profileTokenHash(lead.id, profileToken),
+      profile_token_expires_at: new Date(Date.now() + PROFILE_TOKEN_TTL_MS).toISOString(),
+    }).eq("id", lead.id)
+    return json(req, { status: "entered", ref_code: lead.ref_code, profile_token: profileToken })
+  }
 
   const { data: otp } = await admin
     .from("giveaway_otps").select("*").eq("lead_id", lead.id).is("consumed_at", null)
@@ -33,9 +42,12 @@ Deno.serve(async (req) => {
   if (!ok) return json(req, { error: "wrong_code", attempts_left: MAX_ATTEMPTS - otp.attempts - 1 }, 400)
 
   const now = new Date().toISOString()
+  const profileToken = newProfileToken()
   const { error } = await admin.from("giveaway_leads").update({
     status: "entered",
     phone_verified_at: now,
+    profile_token_hash: await profileTokenHash(lead.id, profileToken),
+    profile_token_expires_at: new Date(Date.now() + PROFILE_TOKEN_TTL_MS).toISOString(),
   }).eq("id", lead.id)
   if (error) {
     // Unique index: this phone was verified by another lead in the meantime.
@@ -53,5 +65,5 @@ Deno.serve(async (req) => {
     else await work
   }
 
-  return json(req, { status: "entered", ref_code: lead.ref_code })
+  return json(req, { status: "entered", ref_code: lead.ref_code, profile_token: profileToken })
 })

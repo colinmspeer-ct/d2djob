@@ -1,6 +1,6 @@
 // Meta pixel hooks. Without a pixel id this only logs to the console in development.
 // Lead fires when the email is saved. CompleteRegistration fires when the phone is verified.
-// ProfileComplete (custom) fires when the required experience answers are saved with the phone.
+// ProfileComplete (custom) fires when the required post-verify experience step is saved.
 
 type Fbq = (...args: unknown[]) => void
 
