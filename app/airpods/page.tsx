@@ -7,7 +7,7 @@ import { seoMetadata } from "@/lib/seo"
 
 const title = "Win free AirPods 4"
 const description =
-  "Join the D2D Job newsletter for the best door-to-door jobs and rep tips, and enter to win Apple AirPods 4. No purchase necessary."
+  "Get the best real door-to-door opportunities, insider tips, and free training in your inbox, and enter to win Apple AirPods 4. No purchase necessary."
 
 export const metadata: Metadata = {
   ...seoMetadata(title, description, "/airpods"),
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 }
 
 const perks = [
-  { label: "The newsletter", text: "Real door-to-door openings and tips from reps who sell for a living." },
+  { label: "The newsletter", text: "The best real door-to-door opportunities, insider tips, and free training. No fluff." },
   { label: "The drawing", text: "Get entered for a free pair of Apple AirPods 4. One entry per person." },
   { label: "The catch", text: "None. No purchase necessary, and one entry per person." },
 ]
@@ -42,7 +42,8 @@ export default function AirpodsPage() {
             </div>
           </div>
           <p className="max-w-xl text-base leading-snug text-muted-foreground sm:text-lg sm:leading-relaxed">
-            Join the D2D Job newsletter, the best door-to-door jobs and rep tips, and get entered in the drawing.
+            Get the best real door-to-door opportunities, insider tips, and free training in your inbox, and get
+            entered to win AirPods 4.
           </p>
           <Image
             src="/images/airpods-4.jpg"
