@@ -2,13 +2,14 @@ import Script from "next/script"
 
 export function CandidateMatchForm() {
   return (
-    <section id="get-matched" className="grid gap-4">
-      <h2 className="text-2xl">Get matched with a door-to-door sales job</h2>
-      <p className="leading-relaxed">
+    <section id="get-matched" className="scroll-mt-24 grid gap-4">
+      <p className="eyebrow">For reps</p>
+      <h2 className="h-section text-[clamp(2rem,4vw,3rem)]">Get matched with a door-to-door sales job</h2>
+      <p className="leading-relaxed text-muted-foreground">
         Tell the desk the trade you sell, the cities you can work, and how you want to be paid. The form below goes to
         the recruiting desk.
       </p>
-      <div className="overflow-hidden rounded-lg bg-card ring-1 ring-foreground/10" style={{ height: 842 }}>
+      <div className="overflow-hidden rounded-3xl border border-border bg-card" style={{ height: 842 }}>
         <iframe
           src="https://api.leadconnectorhq.com/widget/form/g8xXrImbYSa3VNFJnbff"
           style={{ width: "100%", height: "100%", border: "none", borderRadius: "8px" }}
@@ -34,11 +35,11 @@ export function CandidateMatchForm() {
         frequency varies. Message and data rates may apply. Reply STOP to opt out, HELP for
         help. Consent is not a condition of applying. No mobile information will be shared
         with third parties or affiliates for marketing or promotional purposes. See our{" "}
-        <a className="font-medium text-clay hover:underline" href="/privacy/">
+        <a className="prose-link" href="/privacy/">
           Privacy Policy
         </a>{" "}
         and{" "}
-        <a className="font-medium text-clay hover:underline" href="/terms/">
+        <a className="prose-link" href="/terms/">
           Terms of Service
         </a>
         .

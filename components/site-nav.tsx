@@ -6,7 +6,7 @@ import { cn } from "cn"
 
 const links = [
   {
-    href: "/",
+    href: "/#talent",
     label: "Talent",
     match: (path: string) => path === "/" || path.startsWith("/candidates"),
   },
@@ -29,7 +29,15 @@ const links = [
   },
 ]
 
-export function SiteNav({ className }: { className?: string }) {
+export function SiteNav({
+  className,
+  onNavigate,
+  variant = "bar",
+}: {
+  className?: string
+  onNavigate?: () => void
+  variant?: "bar" | "menu"
+}) {
   const pathname = usePathname()
   return (
     <nav className={className}>
@@ -40,9 +48,12 @@ export function SiteNav({ className }: { className?: string }) {
             key={link.href}
             href={link.href}
             aria-current={active ? "page" : undefined}
+            onClick={onNavigate}
             className={cn(
-              "rounded-full px-3 py-1.5 text-sm transition-colors",
-              active ? "bg-primary text-primary-foreground" : "text-foreground/80 hover:bg-accent hover:text-foreground",
+              variant === "menu"
+                ? "font-heading text-4xl leading-none tracking-tight"
+                : "text-sm text-muted-foreground transition-colors hover:text-foreground",
+              variant === "bar" && active && "text-foreground",
             )}
           >
             {link.label}

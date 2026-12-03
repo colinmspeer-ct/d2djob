@@ -3,7 +3,7 @@ import type { Faq } from "@/lib/seo"
 export function FaqList({ faqs }: { faqs: Faq[] }) {
   return (
     <section>
-      <h2 className="text-2xl">Questions from the route</h2>
+      <h2 className="font-heading text-2xl tracking-tight">Questions from the route</h2>
       <div className="mt-4 grid gap-5">
         {faqs.map((faq) => (
           <div key={faq.question}>

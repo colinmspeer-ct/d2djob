@@ -11,9 +11,9 @@ export const metadata: Metadata = seoMetadata(title, description, "/terms");
 export default function TermsPage() {
   return (
     <PageShell>
-      <article className="mx-auto grid max-w-3xl gap-6 px-4 py-10">
+      <article className="mx-auto grid max-w-3xl gap-6 px-6 py-14">
         <header className="grid gap-3">
-          <h1 className="text-4xl leading-[1.05] sm:text-5xl">Terms of Service</h1>
+          <h1 className="h-hero text-[clamp(2.5rem,5.5vw,4.25rem)]">Terms of Service</h1>
           <p className="text-sm text-muted-foreground">Last updated November 25, 2026</p>
         </header>
         <p className="leading-relaxed">

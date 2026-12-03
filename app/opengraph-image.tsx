@@ -14,8 +14,8 @@ export default function OpenGraphImage() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          background: "#f3efe6",
-          color: "#1a1714",
+          background: "#0a0a0a",
+          color: "#f5f5f5",
           padding: "72px",
         }}
       >
@@ -23,7 +23,7 @@ export default function OpenGraphImage() {
         <div style={{ display: "flex", fontSize: 68, lineHeight: 1.05, maxWidth: 900 }}>
           Meet the reps. The name stays off the page.
         </div>
-        <div style={{ display: "flex", fontSize: 28, color: "#5c564c" }}>Door-to-door sales recruiting</div>
+        <div style={{ display: "flex", fontSize: 28, color: "#a3a3a3" }}>Door-to-door sales recruiting</div>
       </div>
     ),
     { ...size },

@@ -40,11 +40,11 @@ export default function FieldPage() {
         <div className="mx-auto max-w-md px-4 py-6">
           <p className="leading-relaxed">
             The field app saves stops on this phone and needs JavaScript for that. Read{" "}
-            <Link className="font-medium text-clay hover:underline" href="/app">
+            <Link className="prose-link" href="/app">
               what the field app does
             </Link>{" "}
             or open the{" "}
-            <Link className="font-medium text-clay hover:underline" href="/sitemap">
+            <Link className="prose-link" href="/sitemap">
               sitemap
             </Link>
             .

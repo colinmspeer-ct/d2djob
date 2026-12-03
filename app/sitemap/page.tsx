@@ -21,11 +21,11 @@ export default function HtmlSitemapPage() {
           <h1 className="text-4xl leading-[1.05] sm:text-5xl">Sitemap</h1>
           <p className="text-lg leading-relaxed">
             {pages.length} live pages. Placeholder city URLs are not listed. The XML index is{" "}
-            <a className="font-medium text-clay hover:underline" href="/sitemap-index.xml">
+            <a className="prose-link" href="/sitemap-index.xml">
               sitemap-index.xml
             </a>{" "}
             and the URL list is{" "}
-            <a className="font-medium text-clay hover:underline" href="/sitemap.xml">
+            <a className="prose-link" href="/sitemap.xml">
               sitemap.xml
             </a>
             .
@@ -43,7 +43,7 @@ export default function HtmlSitemapPage() {
               <ul className="grid gap-2">
                 {items.map((page) => (
                   <li key={page.path}>
-                    <a className="font-medium text-clay hover:underline" href={page.path}>
+                    <a className="prose-link" href={page.path}>
                       {page.title}
                     </a>
                   </li>

@@ -34,10 +34,10 @@ export function GeoScaffold({
   ]
 
   return (
-    <article className="mx-auto grid max-w-3xl gap-6 px-4 py-10">
+    <article className="mx-auto grid max-w-3xl gap-6 px-6 py-14">
       <JsonLd data={breadcrumbJsonLd(crumbs)} />
       <Breadcrumbs items={crumbs} />
-      <h1 className="text-4xl leading-[1.05] sm:text-5xl">
+      <h1 className="h-hero text-[clamp(2.5rem,5.5vw,4.25rem)]">
         {industry.name} sales jobs in {location.city}, {location.state}
       </h1>
       <TodoCallout>
@@ -65,7 +65,7 @@ export function GeoScaffold({
           <ul className="grid gap-3">
             {jobs.map((job) => (
               <li key={job.slug}>
-                <Link href={`/job/${job.slug}`} className="block rounded-2xl bg-card p-4 ring-1 ring-foreground/10">
+                <Link href={`/job/${job.slug}`} className="block rounded-2xl bg-card p-4 border border-border">
                   <p className="font-medium">{job.title}</p>
                   <p className="mt-1 text-sm text-muted-foreground">
                     {labelFor(EMPLOYMENT_TYPES, job.employmentType)} · {payLine(job)}
@@ -77,7 +77,7 @@ export function GeoScaffold({
         )}
         <Link
           href={`/?industry=${industry.slug}&location=${location.slug}`}
-          className="text-sm font-medium text-clay"
+          className="text-sm font-medium underline underline-offset-4"
         >
           Reps tagged {industry.name} in {location.city}
         </Link>
@@ -90,7 +90,7 @@ export function GeoScaffold({
               <li key={item.slug}>
                 <Link
                   href={`/${industry.geoPrefix}/${item.slug}`}
-                  className="inline-flex rounded-full bg-card px-3 py-1.5 text-sm ring-1 ring-foreground/10"
+                  className="inline-flex rounded-full bg-card px-3 py-1.5 text-sm border border-border"
                 >
                   {item.city}, {item.state}
                 </Link>
