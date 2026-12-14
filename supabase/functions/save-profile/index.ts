@@ -1,5 +1,5 @@
 import {
-  admin, allow, begin, hlConfigured, hlSync, ipHash, json, parseProfile, profileTags, profileTokenHash, str,
+  admin, allow, begin, hlReady, hlSync, ipHash, json, parseProfile, profileTags, profileTokenHash, str,
 } from "../_shared/lib.ts"
 
 // Required post-verify experience answers. Entry is already counted.
@@ -41,7 +41,7 @@ Deno.serve(async (req) => {
   }).eq("id", lead.id).eq("profile_token_hash", lead.profile_token_hash)
   if (error) return json(req, { error: "save_failed" }, 500)
 
-  if (hlConfigured() && !lead.is_test) {
+  if ((await hlReady()) && !lead.is_test) {
     const work = hlSync({
       email: lead.email,
       phone: lead.phone_e164,

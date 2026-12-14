@@ -1,5 +1,5 @@
 import {
-  admin, allow, begin, cleanPhone, codeHash, hasProfileFields, hlConfigured, hlSync, ipHash, json, parseProfile, profileTags, quoSend, RULES_VERSION, smsProvider, str, twilioStart,
+  admin, allow, begin, cleanPhone, codeHash, hasProfileFields, hlReady, hlSync, ipHash, json, parseProfile, profileTags, quoSend, RULES_VERSION, smsProvider, str, twilioStart,
 } from "../_shared/lib.ts"
 
 const CONSENT_TEXT_VERSION = "sms-consent-2026-12-draft-1"
@@ -82,7 +82,7 @@ Deno.serve(async (req) => {
       )
     }
     // Contacts go to HighLevel for follow-up. A HighLevel problem never blocks the code.
-    if (hlConfigured() && !phone.isTest) {
+    if ((await hlReady()) && !phone.isTest) {
       const work = hlSync({ email: lead.email, phone: phone.e164, tags: ["d2djob-newsletter", ...(profile ? profileTags(profile) : [])], source: "d2djob.com/airpods" })
         .then((id) => admin.from("giveaway_leads").update({ hl_contact_id: id, hl_synced_at: new Date().toISOString(), hl_error: null }).eq("id", lead.id))
         .catch((e) => admin.from("giveaway_leads").update({ hl_error: String(e.message).slice(0, 200) }).eq("id", lead.id))

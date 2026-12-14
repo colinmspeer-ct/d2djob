@@ -1,4 +1,4 @@
-import { admin, allow, begin, codeHash, hlConfigured, hlSync, ipHash, json, newProfileToken, PROFILE_TOKEN_TTL_MS, profileTags, profileTokenHash, str, twilioCheck } from "../_shared/lib.ts"
+import { admin, allow, begin, codeHash, hlReady, hlSync, ipHash, json, newProfileToken, PROFILE_TOKEN_TTL_MS, profileTags, profileTokenHash, str, twilioCheck } from "../_shared/lib.ts"
 
 const MAX_ATTEMPTS = 5
 
@@ -55,7 +55,7 @@ Deno.serve(async (req) => {
   }
   await admin.from("giveaway_otps").update({ consumed_at: now }).eq("id", otp.id)
 
-  if (hlConfigured() && !lead.is_test) {
+  if ((await hlReady()) && !lead.is_test) {
     const profile = lead.profile as { trade?: string; role?: string | null; tenure?: string | null } | null
     const work = hlSync({ email: lead.email, phone: lead.phone_e164, tags: ["d2djob-newsletter", "airpods-entered", ...(lead.sms_marketing_opt_in ? ["d2djob-sms-optin"] : []), ...(profile?.trade ? profileTags({ trade: profile.trade, role: profile.role, tenure: profile.tenure }) : [])], source: "d2djob.com/airpods" })
       .then((id) => admin.from("giveaway_leads").update({ hl_contact_id: id, hl_synced_at: new Date().toISOString(), hl_error: null }).eq("id", lead.id))

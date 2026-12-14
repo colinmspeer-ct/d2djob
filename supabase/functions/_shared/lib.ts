@@ -1,5 +1,5 @@
 // Shared helpers for the D2D Job AirPods giveaway Edge Functions.
-// Secrets are read from Edge Function secrets only. Nothing sensitive lives in this file.
+// Secrets come from Edge Function secrets, or Supabase Vault via getSecret(). Nothing sensitive lives in this file.
 import { createClient } from "npm:@supabase/supabase-js@2"
 
 export const RULES_VERSION = "2026-12-draft-1"
@@ -129,43 +129,164 @@ export function cleanUtm(value: unknown): Record<string, string> {
   return out
 }
 
-// ---------------------------------------------------------------- HighLevel
+// ------------------------------------------------------------------ Secrets
 
-const HL_BASE = "https://services.leadconnectorhq.com"
-export const hlConfigured = () => Boolean(Deno.env.get("HL_TOKEN") && Deno.env.get("HL_LOCATION_ID"))
+const secretCache = new Map<string, string | null>()
 
-async function hl(path: string, body: unknown, version = "2021-07-28") {
-  const res = await fetch(`${HL_BASE}${path}`, {
-    method: "POST",
-    headers: {
-      authorization: `Bearer ${Deno.env.get("HL_TOKEN")}`,
-      version,
-      "content-type": "application/json",
-      accept: "application/json",
-    },
-    body: JSON.stringify(body),
-  })
-  const text = await res.text()
-  let data: Record<string, unknown> = {}
-  try { data = JSON.parse(text) } catch { /* not json */ }
-  if (!res.ok) throw new Error(`highlevel ${path} ${res.status}`)
-  return data
+/**
+ * Read a secret: Edge Function env var first (NAME), else Supabase Vault via the
+ * get_app_secret(n) RPC using the lowercase name. Cached per isolate. Never throws.
+ */
+export async function getSecret(name: string): Promise<string | null> {
+  const key = name.toUpperCase()
+  if (secretCache.has(key)) return secretCache.get(key)!
+  const fromEnv = Deno.env.get(key)
+  if (fromEnv) {
+    secretCache.set(key, fromEnv)
+    return fromEnv
+  }
+  try {
+    const { data, error } = await admin.rpc("get_app_secret", { n: name.toLowerCase() })
+    if (error) return null // do not cache lookup failures, retry next call
+    const value = typeof data === "string" && data.trim() ? data.trim() : null
+    secretCache.set(key, value)
+    return value
+  } catch {
+    return null // vault unavailable: treat as missing
+  }
 }
 
-/** Create or update the contact, then add tags (upsert would overwrite existing tags). */
-export async function hlSync(opts: { email: string; phone?: string | null; tags: string[]; source: string }): Promise<string | null> {
-  if (!hlConfigured()) return null
-  const body: Record<string, unknown> = {
-    locationId: Deno.env.get("HL_LOCATION_ID"),
+/** Constant-time string comparison (length is not secret). */
+export function timingSafeEqual(a: string, b: string): boolean {
+  const ea = new TextEncoder().encode(a)
+  const eb = new TextEncoder().encode(b)
+  if (ea.length !== eb.length) return false
+  let diff = 0
+  for (let i = 0; i < ea.length; i++) diff |= ea[i] ^ eb[i]
+  return diff === 0
+}
+
+// ---------------------------------------------------------------- HighLevel
+// Leads go to the Swyft Marketing sub-account, pipeline "D2D Job Recruits", stage "New Lead".
+// Contacts, tags and opportunities only. Nothing here ever messages a lead.
+
+export const HL_BASE = "https://services.leadconnectorhq.com"
+export const HL_VERSION = "2021-07-28"
+export const HL_DEFAULT_LOCATION_ID = "GNY9W5yNZANtBWiDN4fW"
+export const HL_DEFAULT_PIPELINE_ID = "NWHoUPyjyiF90WE83dC2"
+export const HL_DEFAULT_STAGE_ID = "2ba18f97-b566-4c3f-807f-117e0dd415cc"
+const HL_TIMEOUT_MS = 6000
+
+export type HlConfig = { token: string; locationId: string; pipelineId: string; stageId: string }
+
+export async function hlConfig(): Promise<HlConfig | null> {
+  const token = await getSecret("HL_SWYFT_TOKEN")
+  if (!token) return null
+  return {
+    token,
+    locationId: (await getSecret("HL_RECRUIT_LOCATION_ID")) ?? HL_DEFAULT_LOCATION_ID,
+    pipelineId: (await getSecret("HL_RECRUIT_PIPELINE_ID")) ?? HL_DEFAULT_PIPELINE_ID,
+    stageId: (await getSecret("HL_RECRUIT_STAGE_ID")) ?? HL_DEFAULT_STAGE_ID,
+  }
+}
+
+/** True when the HighLevel token is available (env or vault). */
+export async function hlReady(): Promise<boolean> {
+  return Boolean(await getSecret("HL_SWYFT_TOKEN"))
+}
+
+/** One HighLevel API call with a 6s timeout. Errors carry only method, path (no query) and status. */
+export async function hlRequest(
+  cfg: HlConfig,
+  method: "GET" | "POST",
+  path: string,
+  body?: unknown,
+): Promise<Record<string, unknown>> {
+  const route = path.split("?")[0]
+  const ctrl = new AbortController()
+  const timer = setTimeout(() => ctrl.abort(), HL_TIMEOUT_MS)
+  let res: Response
+  try {
+    res = await fetch(`${HL_BASE}${path}`, {
+      method,
+      headers: {
+        authorization: `Bearer ${cfg.token}`,
+        version: HL_VERSION,
+        accept: "application/json",
+        ...(body === undefined ? {} : { "content-type": "application/json" }),
+      },
+      body: body === undefined ? undefined : JSON.stringify(body),
+      signal: ctrl.signal,
+    })
+  } catch (e) {
+    const aborted = (e as Error)?.name === "AbortError"
+    throw new Error(`highlevel ${method} ${route} ${aborted ? "timeout" : "network_error"}`)
+  } finally {
+    clearTimeout(timer)
+  }
+  const text = await res.text().catch(() => "")
+  if (!res.ok) throw new Error(`highlevel ${method} ${route} ${res.status}`)
+  try {
+    const data = JSON.parse(text)
+    return data && typeof data === "object" ? data as Record<string, unknown> : {}
+  } catch {
+    return {}
+  }
+}
+
+export type HlSyncOpts = {
+  email: string
+  phone?: string | null
+  tags: string[]
+  source: string
+  firstName?: string | null
+  lastName?: string | null
+}
+
+/**
+ * Upsert the contact, add tags (upsert would overwrite existing tags), and make sure the contact
+ * has an opportunity in the recruit pipeline. A new opportunity starts at "New Lead"; an existing
+ * one is never modified or moved. Returns the HighLevel contact id.
+ */
+export async function hlSync(opts: HlSyncOpts): Promise<string | null> {
+  const cfg = await hlConfig()
+  if (!cfg) return null
+
+  const contact: Record<string, unknown> = {
+    locationId: cfg.locationId,
     email: opts.email,
     source: opts.source,
     country: "US",
   }
-  if (opts.phone) body.phone = opts.phone
-  const res = await hl("/contacts/upsert", body)
-  const contact = res.contact as { id?: string } | undefined
-  const id = contact?.id ?? null
-  if (id && opts.tags.length) await hl(`/contacts/${id}/tags`, { tags: opts.tags })
+  if (opts.phone) contact.phone = opts.phone
+  if (opts.firstName) contact.firstName = opts.firstName
+  if (opts.lastName) contact.lastName = opts.lastName
+  const res = await hlRequest(cfg, "POST", "/contacts/upsert", contact)
+  const id = (res.contact as { id?: string } | undefined)?.id ?? null
+  if (!id) throw new Error("highlevel POST /contacts/upsert missing_id")
+
+  if (opts.tags.length) await hlRequest(cfg, "POST", `/contacts/${encodeURIComponent(id)}/tags`, { tags: opts.tags })
+
+  const q = new URLSearchParams({
+    location_id: cfg.locationId,
+    pipeline_id: cfg.pipelineId,
+    contact_id: id,
+    limit: "1",
+  })
+  const found = await hlRequest(cfg, "GET", `/opportunities/search?${q}`)
+  const existing = Array.isArray(found.opportunities) ? found.opportunities : []
+  if (existing.length === 0) {
+    const fullName = [opts.firstName, opts.lastName].filter(Boolean).join(" ").trim()
+    await hlRequest(cfg, "POST", "/opportunities/", {
+      pipelineId: cfg.pipelineId,
+      locationId: cfg.locationId,
+      contactId: id,
+      name: fullName || opts.email,
+      status: "open",
+      pipelineStageId: cfg.stageId,
+      source: opts.source,
+    })
+  }
   return id
 }
 
